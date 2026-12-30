@@ -20,14 +20,15 @@
     "./package": "./package.json"
   },
   "devDependencies": {
-    "@alemonjs/db": "^0.0.17",
+    "@alemonjs/db": "^0.0.25",
     "@alemonjs/gui": "^2.1.0-alpha.5",
-    "@alemonjs/onebot": "^2.1.16",
+    "@alemonjs/onebot": "^2.1.24",
     "@types/node": "^22",
-    "alemonjs": "2.1.89",
+    "alemonjs": "2.1.148",
     "cssnano": "^7",
     "jsxp": "1.4.0",
-    "lvyjs": "^0.3.0-alpha.2",
+    "lvyjs": "0.4.0",
+    "lvyjs-plugin-postcss": "0.2.0",
     "pm2": "^5",
     "tailwindcss": "3"
   },
