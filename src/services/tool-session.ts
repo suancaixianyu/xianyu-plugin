@@ -1,3 +1,4 @@
+import { gamePools } from "./game-pools";
 import type { ScopedEvent } from "@src/shared/types";
 export type ToolInput = { guid?: string; session?: ScopedEvent };
 const singleScopes = new Map<string, ScopedEvent>();
@@ -24,8 +25,12 @@ export const bindSingleGameSession = (guid: string | undefined, game: string, ev
   const safeGuid = String(guid ?? "").trim();
   if (safeGuid) singleScopes.set(singleKey(safeGuid, game), { ...event, guid: safeGuid });
 };
-export const unbindSingleGameSession = (guid: string | undefined, game: string) => {
-  singleScopes.delete(singleKey(String(guid ?? "").trim(), game));
+export const unbindSingleGameSession = (event: ScopedEvent, game: string) => {
+  const key = singleKey(String(event.guid ?? "").trim(), game);
+  const bound = singleScopes.get(key);
+  if (bound && gamePools.getScopeKey(bound) === gamePools.getScopeKey(event)) {
+    singleScopes.delete(key);
+  }
 };
 
 export const clearToolSessions = () => singleScopes.clear();

@@ -1,7 +1,8 @@
+import { advance } from "./services/game";
 import { gamePools } from "@src/services/game-pools";
 import { gameSession } from "@src/services/game-session";
 import {
-  createSokobanGame, getCurrentSokobanMap, moveSokoban, SOKOBAN_GAME,
+  createSokobanGame, getCurrentSokobanMap, SOKOBAN_GAME,
   sokobanLevelCount, undoSokoban, type SokobanGameState,
 } from "@src/features/sokoban/domain/game";
 import { identity, singleSession, bindSingleGameSession, unbindSingleGameSession, type ToolInput } from "@src/services/tool-session";
@@ -51,12 +52,13 @@ export const sokobanAction = (input: ToolInput & { operation?: "move" | "undo"; 
     if (!/^[wasd]+$/i.test(directions) || directions.length > 100) {
       return { ok: false, error: "directions 必须为不超过100个 wasd 字符" };
     }
-    const result = moveSokoban(game, directions);
+    const result = advance(game, directions);
     if (!result.moved) return { ok: false, error: "这一步没有移动成功", snapshot: snapshotSokoban(scope.guid, game) };
     if (result.won) {
-      const next = createSokobanGame(game.levelIndex + 1);
+      const next = result.nextGame;
       if (next) {
         gamePools.saveGame(scope.event, SOKOBAN_GAME, next);
+        gameSession.activate(scope.event, SOKOBAN_GAME);
         return { ok: true, completedLevel: game.levelIndex + 1, snapshot: snapshotSokoban(scope.guid, next) };
       }
     }
@@ -73,6 +75,6 @@ export const sokobanExit = (input: ToolInput) => {
   const ended = Boolean(gamePools.getGame(scope.event, SOKOBAN_GAME));
   gamePools.removeGame(scope.event, SOKOBAN_GAME);
   gameSession.deactivate(scope.event, SOKOBAN_GAME);
-  unbindSingleGameSession(scope.guid, SOKOBAN_GAME);
+  unbindSingleGameSession(scope.event, SOKOBAN_GAME);
   return { ok: true, ended };
 };

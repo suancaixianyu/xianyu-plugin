@@ -1,3 +1,5 @@
+import { boardRooms } from "@src/services/game-room";
+import type { ChineseChessRoom } from "./domain/state";
 import type { GameCommandController, GameDefinition, ScopedEvent } from "@src/shared/types";
 import { CHINESE_CHESS_GAME } from "./domain/game";
 
@@ -25,6 +27,10 @@ export const chineseChessCommandController: GameCommandController = {
     }
 
     if (/^(同意|拒绝)$/.test(text)) {
+      const room = boardRooms.getRoom(event, CHINESE_CHESS_GAME) as ChineseChessRoom | undefined;
+      if (room?.status !== "playing" || !room.undoRequest || room.undoRequest.approverUserId !== event.UserId) {
+        return null;
+      }
       return `中国象棋${text}`;
     }
 

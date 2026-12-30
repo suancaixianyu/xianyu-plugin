@@ -1,290 +1,73 @@
 import React from "react";
-import { description, helpPrefix } from "@src/app/config";
+import HelpBanner from "./HelpBanner";
+import { Page } from "./Page";
+import type { GameId } from "../games";
 
-export interface GameHelpCommand {
-  name: string;
-  desc: string;
-  use: string;
-}
-
-export interface GameHelpProps {
-  title: string;
+interface GameHelpProps {
+  id: GameId;
   subtitle: string;
   badge: string;
-  theme: {
-    primary: string;
-    accent: string;
-    soft: string;
-  };
-  commands: GameHelpCommand[];
+  commands: { name: string; desc: string; use: `/${string}` }[];
   tips: string[];
   flow: string[];
 }
 
-const commandIndex = (index: number) => String(index + 1).padStart(2, "0");
-
-export default function GameHelp({
-  title,
-  subtitle,
-  badge,
-  theme,
-  commands,
-  tips,
-  flow,
-}: GameHelpProps) {
+export default function GameHelp({ id, subtitle, badge, commands, tips, flow }: GameHelpProps) {
   return (
-    <html>
-      <body
-        style={{
-          margin: 0,
-          background: `linear-gradient(145deg, ${theme.soft} 0%, #f7f8fb 54%, #eef1f4 100%)`,
-          fontFamily: '"Segoe UI", "Microsoft YaHei", sans-serif',
-          color: "#26313f",
-        }}
-      >
-        <div style={{ width: "980px", padding: "28px", boxSizing: "border-box" }}>
-          <div
-            style={{
-              background: "rgba(255,255,255,0.95)",
-              border: "3px solid #26313f",
-              boxShadow: "8px 8px 0 rgba(38,49,63,0.22)",
-              padding: "28px",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "flex-start",
-                justifyContent: "space-between",
-                gap: "24px",
-                marginBottom: "22px",
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    display: "inline-block",
-                    background: theme.primary,
-                    color: "#ffffff",
-                    padding: "7px 14px",
-                    borderRadius: "999px",
-                    fontSize: "18px",
-                    fontWeight: 800,
-                  }}
-                >
-                  {badge}
-                </div>
-                <div
-                  style={{
-                    marginTop: "14px",
-                    fontSize: "42px",
-                    lineHeight: 1.05,
-                    fontWeight: 900,
-                  }}
-                >
-                  {title}帮助图
-                </div>
-                <div
-                  style={{
-                    marginTop: "10px",
-                    fontSize: "18px",
-                    lineHeight: 1.55,
-                    color: "#5d6978",
-                    maxWidth: "660px",
-                  }}
-                >
-                  {subtitle}
-                </div>
-              </div>
+    <Page id={id}>
+      <HelpBanner id={id} badge={badge} />
+      <main>
+        <p style={{ marginTop: 22, color: "var(--shade)", fontWeight: 600 }}>{subtitle}</p>
+        <h2 className="bar">
+          操作指令<small>发送右侧示例</small>
+        </h2>
+        <div
+          style={{ background: "white", border: "2px solid #e6dfcf", borderRadius: 24, padding: "0 22px" }}
+        >
+          {commands.map(({ name, desc, use }, i) => (
+            <div key={name} style={{ padding: "16px 0", borderTop: i ? "2px dashed #e7e0d1" : "" }}>
               <div
-                style={{
-                  minWidth: "190px",
-                  background: "#26313f",
-                  color: "#ffffff",
-                  padding: "16px",
-                  borderRadius: "8px",
-                }}
+                style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}
               >
-                <div style={{ fontSize: "14px", opacity: 0.78 }}>统一前缀</div>
-                <div style={{ marginTop: "6px", fontSize: "23px", fontWeight: 900 }}>
-                  {helpPrefix}
-                </div>
-                <div style={{ marginTop: "12px", fontSize: "14px", color: "#d9e0e8" }}>
-                  开局后支持当前游戏短指令
-                </div>
-              </div>
-            </div>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "1.35fr 0.9fr",
-                gap: "18px",
-                alignItems: "start",
-              }}
-            >
-              <div
-                style={{
-                  border: "2px solid #ccd3dc",
-                  background: "#ffffff",
-                }}
-              >
-                {commands.map((item, index) => (
-                  <div
-                    key={item.name}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "68px 1fr",
-                      borderTop: index === 0 ? "none" : "2px solid #e2e6eb",
-                    }}
-                  >
-                    <div
-                      style={{
-                        background: index % 2 === 0 ? theme.soft : "#f5f7fa",
-                        color: theme.primary,
-                        fontWeight: 900,
-                        fontSize: "22px",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {commandIndex(index)}
-                    </div>
-                    <div style={{ padding: "13px 16px" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "baseline",
-                          gap: "12px",
-                        }}
-                      >
-                        <div style={{ fontSize: "20px", fontWeight: 900 }}>{item.name}</div>
-                        <div
-                          style={{
-                            background: "#f3f5f7",
-                            border: "1px solid #d8dee6",
-                            color: "#26313f",
-                            padding: "5px 9px",
-                            fontSize: "15px",
-                            fontWeight: 800,
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {helpPrefix}
-                          {item.use}
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          marginTop: "6px",
-                          color: "#5d6978",
-                          fontSize: "15px",
-                          lineHeight: 1.55,
-                        }}
-                      >
-                        {item.desc}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                <div
+                <b style={{ fontSize: 26 }}>{name}</b>
+                <strong
                   style={{
-                    background: theme.primary,
-                    color: "#ffffff",
-                    padding: "18px",
-                    borderRadius: "8px",
+                    background: "var(--tint)",
+                    color: "var(--shade)",
+                    borderRadius: 12,
+                    padding: "4px 12px",
+                    fontSize: 25,
                   }}
                 >
-                  <div style={{ fontSize: "22px", fontWeight: 900, marginBottom: "10px" }}>
-                    推荐流程
-                  </div>
-                  {flow.map((item, index) => (
-                    <div
-                      key={item}
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "30px 1fr",
-                        gap: "9px",
-                        alignItems: "start",
-                        marginTop: index === 0 ? 0 : "10px",
-                        fontSize: "16px",
-                        lineHeight: 1.5,
-                      }}
-                    >
-                      <div
-                        style={{
-                          height: "26px",
-                          lineHeight: "26px",
-                          textAlign: "center",
-                          borderRadius: "999px",
-                          background: theme.accent,
-                          color: "#1f2933",
-                          fontWeight: 900,
-                        }}
-                      >
-                        {index + 1}
-                      </div>
-                      <div>{item}</div>
-                    </div>
-                  ))}
-                </div>
-
-                <div
-                  style={{
-                    background: "#fffaf1",
-                    border: `3px solid ${theme.accent}`,
-                    padding: "16px 18px",
-                  }}
-                >
-                  <div
-                    style={{
-                      fontSize: "21px",
-                      fontWeight: 900,
-                      marginBottom: "10px",
-                      color: "#26313f",
-                    }}
-                  >
-                    小提示
-                  </div>
-                  {tips.map((item) => (
-                    <div
-                      key={item}
-                      style={{
-                        fontSize: "15px",
-                        lineHeight: 1.65,
-                        color: "#4f5d6d",
-                        marginTop: "6px",
-                      }}
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
+                  {use}
+                </strong>
               </div>
+              <p style={{ color: "#506476", fontSize: 22, marginTop: 4 }}>{desc}</p>
             </div>
-
-            <div
-              style={{
-                marginTop: "18px",
-                paddingTop: "14px",
-                borderTop: "2px solid #dfe5ec",
-                color: "#687485",
-                fontSize: "14px",
-                display: "flex",
-                justifyContent: "space-between",
-              }}
-            >
-              <div>{description}</div>
-              <div>发送“帮助”查看全部游戏入口</div>
-            </div>
-          </div>
+          ))}
         </div>
-      </body>
-    </html>
+        <h2 className="bar">一局怎么玩</h2>
+        {flow.map((line, i) => (
+          <div key={line} style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 8 }}>
+            <b style={{ color: "var(--color)" }}>0{i + 1}</b>
+            {line}
+          </div>
+        ))}
+        <div
+          style={{
+            background: "var(--tint)",
+            borderRadius: 18,
+            padding: "15px 20px",
+            fontSize: 22,
+            color: "var(--shade)",
+            marginTop: 19,
+          }}
+        >
+          {tips.map((tip) => (
+            <p key={tip}>· {tip}</p>
+          ))}
+        </div>
+      </main>
+    </Page>
   );
 }

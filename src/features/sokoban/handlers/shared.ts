@@ -1,20 +1,15 @@
-import { renderComponentIsHtmlToBuffer } from "jsxp";
-import { Image, Text } from "alemonjs";
+import { playRows } from "@src/shared/buttons";
+import { renderBoard } from "@src/infrastructure/render/board";
 import type { SokobanGameState } from "@src/features/sokoban/domain/game";
 import SokobanMapView from "@src/features/sokoban/presentation/map";
 
 export const renderSokobanMessage = async (game: SokobanGameState, title?: string) => {
-  const img = await renderComponentIsHtmlToBuffer(SokobanMapView, { game });
-
-  if (typeof img === "boolean") {
-    return format(Text(title ? `${title}\n图片加载失败` : "图片加载失败"));
-  }
-
-  if (title) {
-    return format(Text(title), Image(img));
-  }
-
-  return format(Image(img));
+  return renderBoard(
+    SokobanMapView,
+    { game },
+    playRows("sokoban", game.status === "win" ? "finished" : "playing"),
+    title,
+  );
 };
 
 export const parseSokobanLevelNumber = (event: {

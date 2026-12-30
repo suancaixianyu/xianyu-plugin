@@ -23,5 +23,5 @@ export default async (event) => {
   const state = createTemplateState();
   gamePools.saveGame(event, TEMPLATE_GAME, state);
   gameSession.activate(event, TEMPLATE_GAME);
-  await message.send(format(Text("示例游戏已开始，发送“操作 任何内容”体验会话接管。")));
+  await message.send(format(Text("示例游戏已开始，发送“/操作 任何内容”体验会话接管。")));
 };

@@ -1,3 +1,4 @@
+import { playMove } from "./services/game";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
 import { CHINESE_CHESS_GAME } from "@src/features/chinese-chess/domain/game";
@@ -8,7 +9,6 @@ import {
 import {
   parseChineseChessCoordinateMove, parseChineseChessNotationMove,
 } from "@src/features/chinese-chess/domain/parser";
-import { applyChineseChessMove, validateChineseChessMove } from "@src/features/chinese-chess/domain/rules";
 import { identity, type ToolInput } from "@src/services/tool-session";
 import { roomPlayers } from "@src/services/game-room";
 const snapshotChineseChess = (guid: string, room: ChineseChessRoom) => ({
@@ -54,11 +54,8 @@ export const chineseChessAction = (input: ToolInput & { move?: string }) => {
   const intent = parseChineseChessCoordinateMove(raw) ?? parseChineseChessCoordinateMove(`移子 ${raw}`)
     ?? parseChineseChessNotationMove(raw, room, scope.event.UserId!);
   if (!intent) return { ok: false, error: "走法格式不正确" };
-  const result = validateChineseChessMove(room, intent, scope.event.UserId!);
+  const result = playMove(scope.event, room, scope.event.UserId!, intent);
   if (!result.ok) return { ok: false, error: result.message, snapshot: snapshotChineseChess(scope.guid, room) };
-  applyChineseChessMove(room, intent);
-  if (result.win) { room.status = "finished"; room.winner = room.players[scope.event.UserId!].team; gameSession.deactivate(scope.event, CHINESE_CHESS_GAME); }
-  boardRooms.saveRoomByGuid(scope.guid, CHINESE_CHESS_GAME, room);
   return { ok: true, check: result.check, snapshot: snapshotChineseChess(scope.guid, room) };
 };
 

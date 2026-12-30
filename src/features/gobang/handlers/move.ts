@@ -1,3 +1,4 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -13,11 +14,14 @@ import {
   placeGobangMove,
   type GobangRoom,
 } from "@src/features/gobang/domain/game";
-import { requestGobangAgentTurn } from "@src/features/gobang/expose";
+import { requestGobangAgentTurn } from "@src/features/gobang/services/agent";
 import { getEventUserId, getTeamUserId, renderGobangMessage } from "@src/features/gobang/handlers/shared";
 
 const finishRoom = (event, room: GobangRoom, title: string) => {
   room.status = "finished";
+  if (room.state.lastMove && checkGobangWin(room.state.board, room.state.lastMove)) {
+    room.winner = room.state.current === "白" ? "黑" : "白";
+  }
   boardRooms.saveRoom(event, GOBANG_GAME, room);
   gameSession.deactivate(event, GOBANG_GAME);
   return renderGobangMessage(room, title);
@@ -53,7 +57,7 @@ export default async (event, next) => {
 
   const point = parseGobangMove(String(event.MessageText ?? ""));
   if (!point) {
-    await message.send(format(Text("落子格式不正确，请按“横坐标 纵坐标”发送，例如“落子 8 8”。")));
+    await message.send(format(Text("落子格式不正确，请按“/落子 横坐标 纵坐标”发送，例如“/落子 8 8”。")));
     return;
   }
 
@@ -66,12 +70,12 @@ export default async (event, next) => {
 
   if (checkGobangWin(room.state.board, point)) {
     const winner = room.players[userId]?.nickname || `${team}棋`;
-    await message.send(await finishRoom(event, room, `${winner} 获胜！`));
+    await sendCard(event, await finishRoom(event, room, `${winner} 获胜！`));
     return;
   }
 
   if (isGobangBoardFull(room.state.board)) {
-    await message.send(await finishRoom(event, room, "棋盘已满，本局平局。"));
+    await sendCard(event, await finishRoom(event, room, "棋盘已满，本局平局。"));
     return;
   }
 
@@ -81,13 +85,13 @@ export default async (event, next) => {
       placeGobangMove(room, "白", aiPoint);
 
       if (checkGobangWin(room.state.board, aiPoint)) {
-        await message.send(await finishRoom(event, room, "AI 获胜。"));
+        await sendCard(event, await finishRoom(event, room, "AI 获胜。"));
         return;
       }
     }
 
     if (isGobangBoardFull(room.state.board)) {
-      await message.send(await finishRoom(event, room, "棋盘已满，本局平局。"));
+      await sendCard(event, await finishRoom(event, room, "棋盘已满，本局平局。"));
       return;
     }
   }
@@ -106,19 +110,22 @@ export default async (event, next) => {
       }
       const reason = result.ok ? "未调用游戏工具" : result.reason || "不可用";
       if (room.state.lastMove && checkGobangWin(room.state.board, room.state.lastMove)) {
-        await message.send(await finishRoom(event, room, `Aichat 未完成落子（${reason}），本回合已由内置 AI 补位并获胜。`));
+        await sendCard(
+          event,
+          await finishRoom(event, room, `Aichat 未完成落子（${reason}），本回合已由内置 AI 补位并获胜。`),
+        );
         return;
       }
     }
 
     if (isGobangBoardFull(room.state.board)) {
-      await message.send(await finishRoom(event, room, "棋盘已满，本局平局。"));
+      await sendCard(event, await finishRoom(event, room, "棋盘已满，本局平局。"));
       return;
     }
 
     if (activeRoom.status === "finished") {
       const winner = room.players[GOBANG_AGENT_USER_ID]?.nickname || "Aichat";
-      await message.send(await finishRoom(event, room, `${winner} 获胜。`));
+      await sendCard(event, await finishRoom(event, room, `${winner} 获胜。`));
       return;
     }
   }
@@ -128,5 +135,5 @@ export default async (event, next) => {
 
   const currentUserId = getTeamUserId(room, room.state.current);
   const currentName = currentUserId ? room.players[currentUserId]?.nickname : "";
-  await message.send(await renderGobangMessage(room, currentName ? `轮到 ${currentName}。` : undefined));
+  await sendCard(event, await renderGobangMessage(room, currentName ? `轮到 ${currentName}。` : undefined));
 };

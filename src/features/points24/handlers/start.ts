@@ -1,29 +1,16 @@
-import { Text, useMessage } from "alemonjs";
-import { gamePools } from "@src/services/game-pools";
+import { sendCard } from "@src/infrastructure/platform/card";
+import { renderBoard } from "@src/infrastructure/render/board";
+import { playRows } from "@src/shared/buttons";
+import Hand from "../presentation/hand";
 import { gameSession } from "@src/services/game-session";
-import { createPoints24Game, POINTS24_GAME, type Points24GameState } from "@src/features/points24/domain/game";
-import { bindSingleGameSession } from "@src/services/tool-session";
+import { POINTS24_GAME } from "../domain/game";
+import { startRound } from "../services/game";
 
 export default async (event) => {
-  const [message] = useMessage(event);
-  const current = gamePools.getGame<Points24GameState>(event, POINTS24_GAME);
-
-  if (current?.status === "playing") {
-    bindSingleGameSession(event.guid, POINTS24_GAME, event);
-    gameSession.activate(event, POINTS24_GAME);
-    await message.send(format(Text(`当前已有24点游戏进行中，抽取的牌是：${current.title}`)));
-    return;
-  }
-
-  const game = createPoints24Game();
-  gamePools.saveGame(event, POINTS24_GAME, game);
-  bindSingleGameSession(event.guid, POINTS24_GAME, event);
-  gameSession.activate(event, POINTS24_GAME);
-  await message.send(
-    format(
-      Text(
-        `24点游戏开始！你抽取的牌是：\n${game.title}\n请使用“24点解 表达式”作答，开始后也可以直接发送“解 表达式”。`
-      )
-    )
-  );
+  const { started, game } = startRound(event);
+  if (!started) gameSession.activate(event, POINTS24_GAME);
+  const caption = started
+    ? `24点游戏开始！你抽取的牌是：\n${game.title}\n请使用“/24点解 表达式”作答，开始后也可以直接发送“/解 表达式”。`
+    : `当前已有24点游戏进行中，抽取的牌是：${game.title}`;
+  await sendCard(event, await renderBoard(Hand, { game }, playRows("points24", "playing"), caption, caption));
 };

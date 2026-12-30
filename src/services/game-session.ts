@@ -21,7 +21,7 @@ export const gameSession = {
       return;
     }
 
-    gamePools.setSessionMeta(event, { activeGame: undefined });
+    gamePools.clearSessionMeta(event);
   },
   getActiveGame(event: ScopedEvent) {
     return gamePools.getSessionMeta(event)?.activeGame;

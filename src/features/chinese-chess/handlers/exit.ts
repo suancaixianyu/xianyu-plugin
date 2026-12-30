@@ -24,5 +24,9 @@ export default async (event) => {
   const winner = loser === "红" ? "黑" : "红";
   boardRooms.removeRoom(event, CHINESE_CHESS_GAME);
   gameSession.deactivate(event, CHINESE_CHESS_GAME);
+  if (room.status !== "playing") {
+    await message.send(format(Text("中国象棋已结束，房间已关闭。")));
+    return;
+  }
   await message.send(format(Text(`中国象棋已结束，${winner}方获胜。`)));
 };

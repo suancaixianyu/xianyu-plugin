@@ -1,3 +1,4 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -7,7 +8,12 @@ import {
   type ChineseChessRoom,
   type ChineseChessTeam,
 } from "@src/features/chinese-chess/domain/state";
-import { getEventNickname, getEventUserId, parseRequestedTeam, renderChineseChessMessage } from "@src/features/chinese-chess/handlers/shared";
+import {
+  getEventNickname,
+  getEventUserId,
+  parseRequestedTeam,
+  renderChineseChessMessage,
+} from "@src/features/chinese-chess/handlers/shared";
 
 const getNextTeam = (room: ChineseChessRoom, requested: ChineseChessTeam | null) => {
   const playerCount = Object.keys(room.players).length;
@@ -28,7 +34,8 @@ export default async (event) => {
   const userId = getEventUserId(event);
   const nickname = getEventNickname(event);
   const requestedTeam = parseRequestedTeam(event);
-  const room = boardRooms.getRoom<ChineseChessRoom["state"]>(event, CHINESE_CHESS_GAME) ?? createChineseChessRoom();
+  const room =
+    boardRooms.getRoom<ChineseChessRoom["state"]>(event, CHINESE_CHESS_GAME) ?? createChineseChessRoom();
 
   if (room.players[userId]) {
     gameSession.activate(event, CHINESE_CHESS_GAME);
@@ -38,7 +45,7 @@ export default async (event) => {
 
   const team = getNextTeam(room, requestedTeam);
   if (!team) {
-    await message.send(format(Text("当前已有对局，请发送“加入中国象棋红”或“加入中国象棋黑”加入对应阵营。")));
+    await message.send(format(Text("当前已有对局，请发送“/加入中国象棋红”或“/加入中国象棋黑”加入对应阵营。")));
     return;
   }
 
@@ -56,9 +63,15 @@ export default async (event) => {
   gameSession.activate(event, CHINESE_CHESS_GAME);
 
   if (room.status === "waiting") {
-    await message.send(format(Text(`${nickname} 发起了中国象棋，执红先手。其他玩家发送“加入中国象棋”开始。`)));
+    await sendCard(
+      event,
+      await renderChineseChessMessage(
+        room,
+        `${nickname} 发起了中国象棋，执红先手。其他玩家发送“/加入中国象棋”开始。`,
+      ),
+    );
     return;
   }
 
-  await message.send(await renderChineseChessMessage(room, `${nickname} 加入中国象棋，执${team}方。`));
+  await sendCard(event, await renderChineseChessMessage(room, `${nickname} 加入中国象棋，执${team}方。`));
 };

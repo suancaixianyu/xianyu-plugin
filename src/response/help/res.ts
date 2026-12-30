@@ -1,15 +1,14 @@
-import { renderComponentIsHtmlToBuffer } from "jsxp";
-import { Text, Image, useMessage } from "alemonjs";
+import { sendCard } from "@src/infrastructure/platform/card";
+import { renderBoard } from "@src/infrastructure/render/board";
+import { hallRows } from "@src/shared/buttons";
+import { games, gameIds } from "@src/shared/games";
 import Help from "@src/shared/components/help";
 
 export default async (event) => {
-  const [message] = useMessage(event);
-  const img = await renderComponentIsHtmlToBuffer(Help, {});
-
-  if (typeof img !== "boolean") {
-    await message.send(format(Image(img)));
-    return;
-  }
-
-  await message.send(format(Text("图片加载失败")));
+  const fallback = [
+    "咸鱼游戏厅",
+    ...gameIds.map((id) => games[id].name + "　/" + games[id].start),
+    "发送「/游戏名帮助」查看玩法",
+  ].join("\n");
+  await sendCard(event, await renderBoard(Help, {}, hallRows, undefined, fallback));
 };

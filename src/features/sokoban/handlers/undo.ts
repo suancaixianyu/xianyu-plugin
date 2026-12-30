@@ -1,3 +1,4 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { gamePools } from "@src/services/game-pools";
 import { gameSession } from "@src/services/game-session";
@@ -23,5 +24,5 @@ export default async (event, next) => {
 
   gamePools.saveGame(event, SOKOBAN_GAME, game);
   gameSession.activate(event, SOKOBAN_GAME);
-  await message.send(await renderSokobanMessage(game, "已撤回一步"));
+  await sendCard(event, await renderSokobanMessage(game, "已撤回一步"));
 };

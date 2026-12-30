@@ -1,8 +1,9 @@
+import { playMove } from "./services/game";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
 import {
-  ANIMAL_CHESS_GAME, applyAnimalChessMove, createAnimalChessRoom,
-  parseAnimalChessMove, validateAnimalChessMove, type AnimalChessRoom,
+  ANIMAL_CHESS_GAME, createAnimalChessRoom,
+  parseAnimalChessMove, type AnimalChessRoom,
   type AnimalChessTeam,
 } from "@src/features/animal-chess/domain/game";
 import { identity, type ToolInput } from "@src/services/tool-session";
@@ -45,12 +46,8 @@ export const animalChessAction = (input: ToolInput & { move?: string }) => {
   const raw = String(input.move ?? "").trim();
   const intent = parseAnimalChessMove(raw) ?? parseAnimalChessMove(`移动 ${raw}`);
   if (!intent) return { ok: false, error: "走法格式不正确" };
-  const result = validateAnimalChessMove(room, intent, scope.event.UserId!);
+  const result = playMove(scope.event, room, scope.event.UserId!, intent);
   if (!result.ok) return { ok: false, error: result.message, snapshot: snapshotAnimalChess(scope.guid, room) };
-  const team = room.players[scope.event.UserId!].team as AnimalChessTeam;
-  applyAnimalChessMove(room, intent, team);
-  if (result.win) { room.status = "finished"; room.winner = team; gameSession.deactivate(scope.event, ANIMAL_CHESS_GAME); }
-  boardRooms.saveRoomByGuid(scope.guid, ANIMAL_CHESS_GAME, room);
   return { ok: true, snapshot: snapshotAnimalChess(scope.guid, room) };
 };
 

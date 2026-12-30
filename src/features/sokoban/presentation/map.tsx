@@ -1,117 +1,116 @@
 import React from "react";
-import css_output from "@src/assets/main.css";
-import { description } from "@src/app/config";
-import type { SokobanGameState, SokobanMap } from "@src/features/sokoban/domain/game";
-import { getCurrentSokobanMap, sokobanLevelCount } from "@src/features/sokoban/domain/game";
+import { BoardPage } from "@src/shared/components/Page";
+import { Sprite } from "@src/shared/components/Artwork";
+import {
+  findSokobanPlayer,
+  type SokobanMap as Grid,
+  getCurrentSokobanMap,
+  sokobanLevelCount,
+  type SokobanGameState,
+} from "../domain/game";
 
-const cellView: Record<number, { text: string; bg: string; fg: string }> = {
-  0: { text: "", bg: "#f3ead9", fg: "#5f4a34" },
-  1: { text: "", bg: "#6b4b30", fg: "#fff7ed" },
-  2: { text: "·", bg: "#f8d97a", fg: "#7c4a03" },
-  3: { text: "□", bg: "#c27b39", fg: "#fff4dc" },
-  4: { text: "人", bg: "#5ba7a4", fg: "#f8fffb" },
-  5: { text: "■", bg: "#68a357", fg: "#f5ffe8" },
-  6: { text: "人", bg: "#7cc36d", fg: "#f5ffe8" },
-};
-
-const countCells = (map: SokobanMap) => {
-  let boxes = 0;
-  let targets = 0;
-
-  for (const row of map) {
-    for (const cell of row) {
-      if (cell === 3 || cell === 5) boxes += 1;
-      if (cell === 2 || cell === 5 || cell === 6) targets += 1;
+// 只裁掉墙外不可达的空白。箱子当作可达地面，保证推开后视口不跳动。
+export function visibleGrid(map: Grid) {
+  const player = findSokobanPlayer(map);
+  if (!player) return map;
+  const queue = [player];
+  const seen = new Set<number>();
+  const rows: number[] = [],
+    cols: number[] = [];
+  for (const [x, row] of map.entries()) {
+    for (const [y, value] of row.entries()) {
+      if (value) {
+        rows.push(x);
+        cols.push(y);
+      }
     }
   }
+  for (const { x, y } of queue) {
+    const key = x * map[0].length + y;
+    if (seen.has(key) || map[x]?.[y] === undefined || map[x][y] === 1) continue;
+    seen.add(key);
+    rows.push(x);
+    cols.push(y);
+    queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+  }
+  return map
+    .slice(Math.min(...rows), Math.max(...rows) + 1)
+    .map((row) => row.slice(Math.min(...cols), Math.max(...cols) + 1));
+}
 
-  return { boxes, targets };
-};
-
-export default function SokobanMapView({ game }: { game: SokobanGameState }) {
-  const map = getCurrentSokobanMap(game);
-  const { boxes, targets } = countCells(map);
-  const colCount = map[0]?.length ?? 0;
-  const cellSize = 34;
-  const cellGap = 2;
-  const boardPadding = 8;
-  const boardWidth = colCount * cellSize + Math.max(0, colCount - 1) * cellGap + boardPadding * 2;
-
+export default function SokobanMap({ game }: { game: SokobanGameState }) {
+  const map = visibleGrid(getCurrentSokobanMap(game));
+  const cells = map.flat();
+  const size = Math.floor(736 / Math.max(map.length, map[0].length));
+  const done = game.status === "win";
   return (
-    <html>
-      <head>
-        <link rel="stylesheet" href={css_output} />
-      </head>
-      <body style={{ background: "#eadbc6", width: "720px" }}>
-        <div className="p-6" style={{ fontFamily: "serif", color: "#3c2f23" }}>
-          <div
-            className="rounded-2xl p-5 shadow-xl"
-            style={{
-              background: "linear-gradient(135deg, #fff7e8 0%, #d8b98e 100%)",
-              border: "6px solid #6b4b30",
-            }}
-          >
-            <div className="flex justify-between items-end mb-4">
-              <div>
-                <div className="text-3xl font-bold tracking-widest">推箱子</div>
-                <div className="text-sm mt-1">
-                  第 {game.levelIndex + 1} / {sokobanLevelCount} 关
-                </div>
-              </div>
-              <div className="text-right text-sm">
-                <div>步数：{game.moveCount}</div>
-                <div>箱子：{boxes} / 目标：{targets}</div>
-              </div>
-            </div>
-
+    <BoardPage
+      id="sokoban"
+      status={done ? "全部通关" : `第 ${game.levelIndex + 1} / ${sokobanLevelCount} 关`}
+      done={done}
+      stats={[
+        "已归位 " +
+          cells.filter((n) => n === 5).length +
+          " / " +
+          cells.filter((n) => n === 3 || n === 5).length,
+        game.moveCount + " 步",
+      ]}
+      hint="/w 上　/a 左　/s 下　/d 右　·　可连续移动"
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${map[0].length}, ${size}px)`,
+          gridAutoRows: size,
+          background: "#dac69e",
+          border: "6px solid #784e3b",
+        }}
+      >
+        {cells.map((n, i) => {
+          const wall = n === 1,
+            box = n === 3 || n === 5,
+            on = n === 5 || n === 6;
+          return (
             <div
+              key={i}
               style={{
                 display: "grid",
-                gridTemplateColumns: `repeat(${colCount}, ${cellSize}px)`,
-                gridAutoRows: `${cellSize}px`,
-                gap: `${cellGap}px`,
-                padding: `${boardPadding}px`,
-                width: `${boardWidth}px`,
-                boxSizing: "border-box",
-                background: "#2f261d",
-                borderRadius: "14px",
+                placeItems: "center",
+                position: "relative",
+                background: wall ? "#344364" : on ? "#80edac" : "#f6e7c6",
+                boxShadow: on ? "inset 0 0 0 3px #12805e" : "inset 0 0 0 1px #523b2522",
               }}
             >
-              {map.flatMap((row, x) =>
-                row.map((cell, y) => {
-                  const view = cellView[cell];
-                  return (
-                    <div
-                      key={`${x}-${y}`}
-                      className="flex items-center justify-center font-bold"
-                      style={{
-                        width: `${cellSize}px`,
-                        height: `${cellSize}px`,
-                        borderRadius: "8px",
-                        background: view.bg,
-                        color: view.fg,
-                        fontSize: cell === 0 ? "0" : "22px",
-                        boxShadow:
-                          cell === 1
-                            ? "inset 0 2px 0 rgba(255,255,255,.2), inset 0 -3px 0 rgba(0,0,0,.22)"
-                            : "inset 0 1px 0 rgba(255,255,255,.35)",
-                      }}
-                    >
-                      {view.text}
-                    </div>
-                  );
-                })
+              {wall ? (
+                <Sprite name="wall" size={size} />
+              ) : box ? (
+                <Sprite name="sokoban" size={size - (on ? 9 : 2)} />
+              ) : n === 4 || n === 6 ? (
+                <Sprite name="fish" size={size - 4} />
+              ) : n === 2 ? (
+                <Sprite name="target" size={Math.round(size * 0.66)} />
+              ) : null}
+              {n === 5 && (
+                <b
+                  style={{
+                    position: "absolute",
+                    right: 1,
+                    bottom: 1,
+                    borderRadius: "50%",
+                    color: "white",
+                    background: "#08764c",
+                    fontSize: size * 0.4,
+                    lineHeight: 1,
+                    padding: 3,
+                  }}
+                >
+                  ✓
+                </b>
               )}
             </div>
-
-            <div className="mt-4 text-sm leading-6">
-              操作：发送“移动 wasd”或直接发送“wasd”，撤回用“撤回”。
-              {game.status === "win" ? " 本关已完成，发送“推箱子”可重新开始。" : ""}
-            </div>
-          </div>
-          <div className="flex justify-center mt-3 text-xs">{description}</div>
-        </div>
-      </body>
-    </html>
+          );
+        })}
+      </div>
+    </BoardPage>
   );
 }

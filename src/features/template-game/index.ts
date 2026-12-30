@@ -29,10 +29,7 @@ export const templateGameCommandController: GameCommandController = {
   },
 };
 
-// Usage:
-// 1. Copy this file to a new game file, then rename game id and command words.
-// 2. Copy src/response/template-game to src/response/<your-game>.
-// 3. Register the new file with `import "@src/features/<your-game>/domain/game"` in src/api/games/index.ts.
+// 复制整个目录并修改游戏标识、指令和导入路径，在 app/builtins.ts 注册。
 export const templateGameDefinition: GameDefinition = {
   game: TEMPLATE_GAME,
   controller: templateGameCommandController,

@@ -1,7 +1,7 @@
 import type { GameCommandController, GameDefinition, ScopedEvent } from "@src/shared/types";
 import { POINTS24_GAME } from "./domain/game";
 
-const answerCommandPattern = /^(解|答|答题|=)\s*(.+)$/i;
+const answerCommandPattern = /^(解|答题|答|=)\s*(.+)$/i;
 const explicitAnswerPattern = /^(?:[!！/#＃]\s*)?(24点解|24点答|24点答题)\s+(.+)$/i;
 
 const createRewriteCommand = (command: string, expression: string) => {

@@ -1,59 +1,74 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-type OpponentSettings = Record<string, string>;
 
 const settingsPath = resolve(
   dirname(fileURLToPath(import.meta.url)),
   "../../../data/ai-opponents.json"
 );
-const opponentSettings = new Map<string, string>();
-let settingsLoaded = false;
 
-const loadSettings = async () => {
-  if (settingsLoaded) return;
-  settingsLoaded = true;
-  try {
-    const raw = await readFile(settingsPath, "utf8");
-    const values = JSON.parse(raw) as OpponentSettings;
-    for (const [guid, opponent] of Object.entries(values)) {
-      if (guid && typeof opponent === "string" && opponent) {
-        opponentSettings.set(guid, opponent);
+export function createOpponentStore(path: string) {
+  let settings = new Map<string, string>();
+  let loading: Promise<void> | undefined;
+  let writes = Promise.resolve();
+
+  async function load() {
+    try {
+      const values = JSON.parse(await readFile(path, "utf8"));
+      for (const [guid, opponent] of Object.entries(values)) {
+        if (guid && typeof opponent === "string" && opponent) settings.set(guid, opponent);
       }
+    } catch (error: any) {
+      if (error?.code !== "ENOENT") throw error;
     }
-  } catch (error: any) {
-    if (error?.code !== "ENOENT") {
+  }
+
+  function ready() {
+    return loading ??= load().catch((error) => {
+      loading = undefined;
+      throw error;
+    });
+  }
+
+  async function getSelectedOpponent(guid?: string) {
+    const key = String(guid ?? "").trim();
+    if (!key) return "";
+    try {
+      await ready();
+      await writes;
+    } catch (error) {
       console.warn("[xianyu-game] 读取 AI 对手配置失败，将使用内存配置", error);
     }
+    return settings.get(key) ?? "";
   }
-};
 
-const persistSettings = async () => {
-  await mkdir(dirname(settingsPath), { recursive: true });
-  const tempPath = `${settingsPath}.${process.pid}.${Date.now()}.tmp`;
-  await writeFile(
-    tempPath,
-    JSON.stringify(Object.fromEntries(opponentSettings), null, 2),
-    "utf8"
-  );
-  await rename(tempPath, settingsPath);
-};
+  async function setSelectedOpponent(guid: string, opponentId?: string) {
+    const key = String(guid ?? "").trim();
+    if (!key) throw new Error("当前会话缺少 guid，无法设置 AI 对手");
+    const task = writes.then(async () => {
+      await ready();
+      const next = new Map(settings);
+      if (opponentId) next.set(key, opponentId);
+      else next.delete(key);
 
-export const getSelectedOpponent = async (guid?: string) => {
-  const safeGuid = String(guid ?? "").trim();
-  if (!safeGuid) return "";
-  await loadSettings();
-  return opponentSettings.get(safeGuid) ?? "";
-};
-
-export const setSelectedOpponent = async (guid: string, opponentId?: string) => {
-  const safeGuid = String(guid ?? "").trim();
-  if (!safeGuid) throw new Error("当前会话缺少 guid，无法设置 AI 对手");
-  await loadSettings();
-  if (opponentId) {
-    opponentSettings.set(safeGuid, opponentId);
-  } else {
-    opponentSettings.delete(safeGuid);
+      await mkdir(dirname(path), { recursive: true });
+      const temp = `${path}.${randomUUID()}.tmp`;
+      try {
+        await writeFile(temp, JSON.stringify(Object.fromEntries(next), null, 2), "utf8");
+        await rename(temp, path);
+        settings = next;
+      } catch (error) {
+        await rm(temp, { force: true });
+        throw error;
+      }
+    });
+    // 当前调用仍收到错误，后续保存可继续执行。
+    writes = task.catch(() => {});
+    return task;
   }
-  await persistSettings();
-};
+
+  return { getSelectedOpponent, setSelectedOpponent };
+}
+
+export const { getSelectedOpponent, setSelectedOpponent } = createOpponentStore(settingsPath);

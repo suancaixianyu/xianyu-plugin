@@ -27,7 +27,7 @@ const renderStatus = (status: Awaited<ReturnType<typeof getGameHubStatus>>) => {
     `可用游戏：${games}`,
     "已订阅 AI：",
     ...agentLines,
-    "用法：#xy设置AI对手 aichat；#xy设置AI对手 关闭",
+    "选择对手 /xy设置AI对手 aichat\n恢复内置 /xy设置AI对手 关闭",
   ].join("\n");
 };
 

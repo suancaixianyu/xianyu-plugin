@@ -1,7 +1,9 @@
 import { Router } from "alemonjs";
 import "@src/app/builtins";
+import { helpPrefix } from "@src/app/config";
 import { gameRegistry } from "@src/services/game-registry";
 
+const prefixes = [helpPrefix, "#", "＃", "!", "！"];
 const events = [
   "message.create",
   "private.message.create",
@@ -20,7 +22,7 @@ router.res(
 
 const appGroup = router.group({
   routeText: {
-    prefixes: ["/", "#"],
+    prefixes,
     stripPrefix: true,
     allowBare: true,
   },
@@ -49,7 +51,7 @@ for (const compactRoute of gameRegistry.getCompactRoutes()) {
 
 // 普通问候交给聊天插件；仅显式命令才由本插件响应。
 router.group({
-  routeText: { prefixes: ["/", "#"], stripPrefix: true, allowBare: false },
+  routeText: { prefixes, stripPrefix: true, allowBare: false },
 }).use("你好", () => import("@src/response/hello/res"));
 registerAliases(
   ["帮助", "菜单", "指令", "咸鱼帮助", "xianyu帮助", "xy帮助", "咸鱼菜单", "插件帮助"],

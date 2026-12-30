@@ -28,5 +28,9 @@ export default async (event) => {
   const winner = opponentAnimalChessTeam(loser);
   boardRooms.removeRoom(event, ANIMAL_CHESS_GAME);
   gameSession.deactivate(event, ANIMAL_CHESS_GAME);
+  if (room.status !== "playing") {
+    await message.send(format(Text("斗兽棋已结束，房间已关闭。")));
+    return;
+  }
   await message.send(format(Text(`斗兽棋已结束，${winner}队获胜。`)));
 };

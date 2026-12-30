@@ -1,7 +1,13 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
-import { createGobangRoom, GOBANG_GAME, type GobangRoom, type GobangTeam } from "@src/features/gobang/domain/game";
+import {
+  createGobangRoom,
+  GOBANG_GAME,
+  type GobangRoom,
+  type GobangTeam,
+} from "@src/features/gobang/domain/game";
 import { getEventNickname, getEventUserId, renderGobangMessage } from "@src/features/gobang/handlers/shared";
 
 const isJoinCommand = (event) => /加入/.test(String(event.MessageText ?? ""));
@@ -57,9 +63,12 @@ export default async (event) => {
 
   if (room.status === "waiting") {
     const verb = isJoinCommand(event) ? "加入" : "发起";
-    await message.send(format(Text(`${nickname} ${verb}了五子棋，执黑先手。其他玩家发送“加入五子棋”。`)));
+    await sendCard(
+      event,
+      await renderGobangMessage(room, `${nickname} ${verb}了五子棋，执黑先手。其他玩家发送“/加入五子棋”。`),
+    );
     return;
   }
 
-  await message.send(await renderGobangMessage(room, `${nickname} 加入五子棋，执${team}棋。`));
+  await sendCard(event, await renderGobangMessage(room, `${nickname} 加入五子棋，执${team}棋。`));
 };

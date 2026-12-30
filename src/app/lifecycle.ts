@@ -2,8 +2,8 @@ import { logger } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gamePools } from "@src/services/game-pools";
 import { clearToolSessions } from "@src/services/tool-session";
-import { clearPendingTurns } from "@src/features/gobang/expose";
-import { clearMinesweeperScopes } from "@src/features/minesweeper/expose";
+import { clearPendingTurns } from "@src/features/gobang/services/agent";
+import { clearMinesweeperScopes } from "@src/features/minesweeper/services/session";
 
 export const lifecycle = {
   onCreated() {

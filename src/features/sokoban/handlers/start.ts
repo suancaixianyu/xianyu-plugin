@@ -1,3 +1,4 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { gamePools } from "@src/services/game-pools";
 import { gameSession } from "@src/services/game-session";
@@ -17,7 +18,7 @@ export default async (event) => {
   if (current?.status === "playing") {
     bindSingleGameSession(event.guid, SOKOBAN_GAME, event);
     gameSession.activate(event, SOKOBAN_GAME);
-    await message.send(await renderSokobanMessage(current, "当前已有推箱子游戏进行中"));
+    await sendCard(event, await renderSokobanMessage(current, "当前已有推箱子游戏进行中"));
     return;
   }
 
@@ -33,5 +34,5 @@ export default async (event) => {
   gamePools.saveGame(event, SOKOBAN_GAME, game);
   bindSingleGameSession(event.guid, SOKOBAN_GAME, event);
   gameSession.activate(event, SOKOBAN_GAME);
-  await message.send(await renderSokobanMessage(game, `推箱子开始：第 ${levelNumber} 关`));
+  await sendCard(event, await renderSokobanMessage(game, `推箱子开始：第 ${levelNumber} 关`));
 };

@@ -1,3 +1,5 @@
+import { sendCard } from "@src/infrastructure/platform/card";
+import { playMove } from "../services/game";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -6,7 +8,6 @@ import {
   parseChineseChessCoordinateMove,
   parseChineseChessNotationMove,
 } from "@src/features/chinese-chess/domain/parser";
-import { applyChineseChessMove, validateChineseChessMove } from "@src/features/chinese-chess/domain/rules";
 import type { ChineseChessRoom } from "@src/features/chinese-chess/domain/state";
 import { getEventUserId, renderChineseChessMessage } from "@src/features/chinese-chess/handlers/shared";
 
@@ -16,7 +17,7 @@ export default async (event) => {
   const room = boardRooms.getRoom(event, CHINESE_CHESS_GAME) as ChineseChessRoom | undefined;
 
   if (!room || room.status === "waiting") {
-    await message.send(format(Text("请先发起并加入中国象棋。")));
+    await message.send(format(Text("请先发送 /发起中国象棋 或 /加入中国象棋。")));
     return;
   }
 
@@ -26,32 +27,27 @@ export default async (event) => {
   }
 
   const raw = String(event.MessageText ?? "").trim();
-  const intent =
-    parseChineseChessCoordinateMove(raw) ?? parseChineseChessNotationMove(raw, room, userId);
+  const intent = parseChineseChessCoordinateMove(raw) ?? parseChineseChessNotationMove(raw, room, userId);
 
   if (!intent) {
-    await message.send(format(Text("指令不正确。可使用“移子 A1 A2”或“兵一进一”。")));
+    await message.send(format(Text("指令不正确。可使用“/移子 D1 E1”或“/兵一进一”。")));
     return;
   }
 
-  const result = validateChineseChessMove(room, intent, userId);
+  const result = playMove(event, room, userId, intent);
   if (!result.ok) {
     await message.send(format(Text(result.message ?? "移动不正确")));
     return;
   }
 
-  applyChineseChessMove(room, intent);
-
   if (result.win) {
-    room.status = "finished";
-    room.winner = room.players[userId]?.team;
-    boardRooms.saveRoom(event, CHINESE_CHESS_GAME, room);
-    gameSession.deactivate(event, CHINESE_CHESS_GAME);
-    await message.send(await renderChineseChessMessage(room, `恭喜${room.winner}方获得胜利！`));
+    await sendCard(event, await renderChineseChessMessage(room, `恭喜${room.winner}方获得胜利！`));
     return;
   }
 
-  boardRooms.saveRoom(event, CHINESE_CHESS_GAME, room);
   gameSession.activate(event, CHINESE_CHESS_GAME);
-  await message.send(await renderChineseChessMessage(room, result.check ? `${room.state.current}方被将军。` : undefined));
+  await sendCard(
+    event,
+    await renderChineseChessMessage(room, result.check ? `${room.state.current}方被将军。` : undefined),
+  );
 };

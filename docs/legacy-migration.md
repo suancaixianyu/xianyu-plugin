@@ -24,9 +24,9 @@
 
 - 迁移“游戏规则、命令语义、资源素材”，不迁移旧框架壳
 - 新版统一接入
-  - `src/api/gameRegistry.ts`
-  - `src/api/gameSession.ts`
-  - `src/api/gamePools.ts`
+  - `src/services/game-registry.ts`
+  - `src/services/game-session.ts`
+  - `src/services/game-pools.ts`
 - 命令要重新组织为
   - `routes`
   - `compactRoutes`

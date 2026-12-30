@@ -1,17 +1,13 @@
-import { renderComponentIsHtmlToBuffer } from "jsxp";
-import { Text, useMessage, Image } from "alemonjs";
+import { Text, useMessage } from "alemonjs";
 import { type Game } from "@src/shared/types";
 import { MINESWEEPER_GAME, openMinesweeperCells } from "@src/features/minesweeper/domain/game";
 import { gamePools } from "@src/services/game-pools";
 import { gameSession } from "@src/services/game-session";
 import { timeDiff } from "@src/shared/time";
-import GamaeMap from "@src/features/minesweeper/presentation/map";
-import { bindMinesweeperSession } from "@src/features/minesweeper/expose";
+import { sendMineBoard } from "./shared";
+import { bindMinesweeperSession } from "@src/features/minesweeper/services/session";
 
-const findInput = (event: {
-  __route?: { parsedArgs?: string[] };
-  MessageText?: string;
-}) => {
+const findInput = (event: { __route?: { parsedArgs?: string[] }; MessageText?: string }) => {
   const routeArgs = event.__route?.parsedArgs?.join(" ") ?? "";
   const source = routeArgs || event.MessageText || "";
   return source.match(/[a-zA-Z][0-9]+/g);
@@ -47,10 +43,5 @@ export default async (event) => {
   // 玩家在哪个会话操作，AI 接管作用域就跟随到哪个会话。
   bindMinesweeperSession(event.guid, event);
 
-  const img = await renderComponentIsHtmlToBuffer(GamaeMap, { game });
-  if (typeof img != "boolean") {
-    await message.send(format(Image(img)));
-  } else {
-    await message.send(format(Text("图片加载失败")));
-  }
+  await sendMineBoard(event, game);
 };

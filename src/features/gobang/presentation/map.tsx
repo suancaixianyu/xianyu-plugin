@@ -1,6 +1,8 @@
+import black from "@src/assets/arcade/stone-black.svg";
+import white from "@src/assets/arcade/stone-white.svg";
 import React from "react";
-import css_output from "@src/assets/main.css";
-import type { GobangCell, GobangRoom } from "@src/features/gobang/domain/game";
+import { BoardPage } from "@src/shared/components/Page";
+import type { GobangRoom } from "@src/features/gobang/domain/game";
 import { GOBANG_SIZE } from "@src/features/gobang/domain/game";
 
 const boardSize = 760;
@@ -19,26 +21,8 @@ const axisLabelStyle = {
   fontWeight: 700,
 } as const;
 
-const pieceStyle = (cell: GobangCell) => {
-  if (cell === "X") {
-    return {
-      background: "radial-gradient(circle at 35% 30%, #5a5148 0%, #201b18 58%, #050505 100%)",
-      border: "2px solid #090909",
-      boxShadow: "0 3px 8px rgba(0,0,0,0.36)",
-    };
-  }
-
-  return {
-    background: "radial-gradient(circle at 35% 30%, #ffffff 0%, #f1ede4 54%, #b8ad9e 100%)",
-    border: "2px solid #776d61",
-    boxShadow: "0 3px 8px rgba(0,0,0,0.24)",
-  };
-};
-
 const getPlayerName = (room: GobangRoom) => {
-  return (
-    Object.values(room.players).find((player) => player.team === room.state.current)?.nickname ?? ""
-  );
+  return Object.values(room.players).find((player) => player.team === room.state.current)?.nickname ?? "";
 };
 
 export default function GobangMap({ room }: { room: GobangRoom }) {
@@ -47,148 +31,144 @@ export default function GobangMap({ room }: { room: GobangRoom }) {
       cell,
       row: rowIndex,
       col: colIndex,
-      isLastMove:
-        room.state.lastMove?.row === rowIndex && room.state.lastMove?.col === colIndex,
-    }))
+      isLastMove: room.state.lastMove?.row === rowIndex && room.state.lastMove?.col === colIndex,
+    })),
   );
 
+  const done = room.status === "finished";
   return (
-    <html>
-      <head>
-        <link rel="stylesheet" href={css_output} />
-      </head>
-      <body
+    <BoardPage
+      id="gobang"
+      done={done}
+      status={
+        done
+          ? room.winner
+            ? room.winner + "棋获胜"
+            : "平局"
+          : room.status === "waiting"
+            ? "等待加入"
+            : room.state.current + "棋落子"
+      }
+      player={done ? "" : getPlayerName(room)}
+      stats={[room.state.mode === "versus" ? "双人对战" : "人机对战", "已落 " + room.state.moveCount + " 子"]}
+      hint={
+        done
+          ? "发送 /结束五子棋 关闭棋局"
+          : room.status === "waiting"
+            ? "发送 /加入五子棋 参与对局"
+            : "/落子 8 8　·　先横后纵，坐标从 1 开始"
+      }
+    >
+      <div
         style={{
-          margin: 0,
+          position: "relative",
           width: `${boardSize}px`,
-          background: "#efe1c3",
-          fontFamily: '"Segoe UI", "Microsoft YaHei", sans-serif',
+          height: `${boardSize}px`,
+          background:
+            "repeating-linear-gradient(3deg,#be7c280e 0 2px,transparent 3px 9px),linear-gradient(120deg,#f8d99a,#e3af64)",
+          boxShadow: "inset 0 0 0 5px #8b592b",
+          boxSizing: "border-box",
         }}
       >
-        <div
-          style={{
-            position: "relative",
-            width: `${boardSize}px`,
-            height: `${boardSize}px`,
-            background: "linear-gradient(135deg, #dcb36f 0%, #bf8743 100%)",
-            border: "6px solid #4f3320",
-            boxSizing: "border-box",
-          }}
-        >
-          {Array.from({ length: GOBANG_SIZE }).map((_, index) => (
-            <React.Fragment key={index}>
-              <div
-                style={{
-                  ...axisLabelStyle,
-                  left: `${boardPadding + index * cellSize - 14}px`,
-                  top: "12px",
-                }}
-              >
-                {axisLabels[index]}
-              </div>
-              <div
-                style={{
-                  ...axisLabelStyle,
-                  left: `${boardPadding + index * cellSize - 14}px`,
-                  top: `${boardSize - 34}px`,
-                }}
-              >
-                {axisLabels[index]}
-              </div>
-              <div
-                style={{
-                  ...axisLabelStyle,
-                  left: "10px",
-                  top: `${boardPadding + index * cellSize - 11}px`,
-                }}
-              >
-                {axisLabels[index]}
-              </div>
-              <div
-                style={{
-                  ...axisLabelStyle,
-                  left: `${boardSize - 38}px`,
-                  top: `${boardPadding + index * cellSize - 11}px`,
-                }}
-              >
-                {axisLabels[index]}
-              </div>
-              <div
-                style={{
-                  position: "absolute",
-                  left: `${boardPadding}px`,
-                  top: `${boardPadding + index * cellSize}px`,
-                  width: `${boardSize - boardPadding * 2}px`,
-                  height: "2px",
-                  background: "#4f3320",
-                }}
-              />
-              <div
-                style={{
-                  position: "absolute",
-                  left: `${boardPadding + index * cellSize}px`,
-                  top: `${boardPadding}px`,
-                  width: "2px",
-                  height: `${boardSize - boardPadding * 2}px`,
-                  background: "#4f3320",
-                }}
-              />
-            </React.Fragment>
-          ))}
+        {Array.from({ length: GOBANG_SIZE }).map((_, index) => (
+          <React.Fragment key={index}>
+            <div
+              style={{
+                ...axisLabelStyle,
+                left: `${boardPadding + index * cellSize - 14}px`,
+                top: "12px",
+              }}
+            >
+              {axisLabels[index]}
+            </div>
+            <div
+              style={{
+                ...axisLabelStyle,
+                left: `${boardPadding + index * cellSize - 14}px`,
+                top: `${boardSize - 34}px`,
+              }}
+            >
+              {axisLabels[index]}
+            </div>
+            <div
+              style={{
+                ...axisLabelStyle,
+                left: "12px",
+                top: `${boardPadding + index * cellSize - 11}px`,
+              }}
+            >
+              {axisLabels[index]}
+            </div>
+            <div
+              style={{
+                ...axisLabelStyle,
+                left: `${boardSize - 38}px`,
+                top: `${boardPadding + index * cellSize - 11}px`,
+              }}
+            >
+              {axisLabels[index]}
+            </div>
+            <div
+              style={{
+                position: "absolute",
+                left: `${boardPadding}px`,
+                top: `${boardPadding + index * cellSize}px`,
+                width: `${boardSize - boardPadding * 2}px`,
+                height: "2px",
+                background: "#4f3320",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                left: `${boardPadding + index * cellSize}px`,
+                top: `${boardPadding}px`,
+                width: "2px",
+                height: `${boardSize - boardPadding * 2}px`,
+                background: "#4f3320",
+              }}
+            />
+          </React.Fragment>
+        ))}
 
-          {cells.map(({ cell, row, col, isLastMove }) => {
-            if (cell === "-") {
-              return null;
-            }
+        {cells.map(({ cell, row, col, isLastMove }) => {
+          if (cell === "-") {
+            return null;
+          }
 
-            return (
-              <div
-                key={`${row}-${col}`}
-                style={{
-                  position: "absolute",
-                  left: `${boardPadding + col * cellSize - pieceSize / 2}px`,
-                  top: `${boardPadding + row * cellSize - pieceSize / 2}px`,
-                  width: `${pieceSize}px`,
-                  height: `${pieceSize}px`,
-                  borderRadius: "50%",
-                  boxSizing: "border-box",
-                  ...pieceStyle(cell),
-                }}
-              >
-                {isLastMove ? (
-                  <div
-                    style={{
-                      position: "absolute",
-                      left: "10px",
-                      top: "10px",
-                      width: "8px",
-                      height: "8px",
-                      borderRadius: "50%",
-                      background: cell === "X" ? "#f7e58a" : "#8d1d18",
-                    }}
-                  />
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-            gap: "18px",
-            padding: "18px 20px 22px",
-            color: "#3a2618",
-          }}
-        >
-          <h2 style={{ margin: 0 }}>当前行动：{room.state.current}棋</h2>
-          <h3 style={{ margin: 0 }}>{getPlayerName(room)}</h3>
-          <h3 style={{ margin: 0 }}>步数：{room.state.moveCount}</h3>
-          <h3 style={{ margin: 0, fontSize: "16px" }}>坐标：横 x（左→右），纵 y（上→下）</h3>
-        </div>
-      </body>
-    </html>
+          return (
+            <div
+              key={`${row}-${col}`}
+              style={{
+                position: "absolute",
+                left: `${boardPadding + col * cellSize - pieceSize / 2}px`,
+                top: `${boardPadding + row * cellSize - pieceSize / 2}px`,
+                width: `${pieceSize}px`,
+                height: `${pieceSize}px`,
+                borderRadius: "50%",
+                boxSizing: "border-box",
+                backgroundImage: `url(${cell === "X" ? black : white})`,
+                backgroundSize: "cover",
+                boxShadow: "0 3px 0 #4f33204d",
+              }}
+            >
+              {isLastMove ? (
+                <div
+                  style={{
+                    position: "absolute",
+                    left: "12px",
+                    top: "12px",
+                    width: "8px",
+                    height: "8px",
+                    borderRadius: "50%",
+                    background: cell === "X" ? "#f7e58a" : "#8d1d18",
+                  }}
+                />
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </BoardPage>
   );
 }

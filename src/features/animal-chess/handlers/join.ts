@@ -1,3 +1,4 @@
+import { sendCard } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -27,7 +28,8 @@ export default async (event) => {
   const userId = getEventUserId(event);
   const nickname = getEventNickname(event);
   const requestedTeam = parseRequestedTeam(event);
-  const room = boardRooms.getRoom<AnimalChessRoom["state"]>(event, ANIMAL_CHESS_GAME) ?? createAnimalChessRoom();
+  const room =
+    boardRooms.getRoom<AnimalChessRoom["state"]>(event, ANIMAL_CHESS_GAME) ?? createAnimalChessRoom();
 
   if (room.players[userId]) {
     gameSession.activate(event, ANIMAL_CHESS_GAME);
@@ -37,7 +39,7 @@ export default async (event) => {
 
   const team = getNextTeam(room, requestedTeam);
   if (!team) {
-    await message.send(format(Text("当前已有对局，请发送“加入斗兽棋红”或“加入斗兽棋蓝”加入队伍。")));
+    await message.send(format(Text("当前已有对局，请发送“/加入斗兽棋红”或“/加入斗兽棋蓝”加入队伍。")));
     return;
   }
 
@@ -55,9 +57,12 @@ export default async (event) => {
   gameSession.activate(event, ANIMAL_CHESS_GAME);
 
   if (room.status === "waiting") {
-    await message.send(format(Text(`${nickname} 发起了斗兽棋，执红先手。其他玩家发送“加入斗兽棋”。`)));
+    await sendCard(
+      event,
+      await renderAnimalChessMessage(room, `${nickname} 发起了斗兽棋，执红先手。其他玩家发送“/加入斗兽棋”。`),
+    );
     return;
   }
 
-  await message.send(await renderAnimalChessMessage(room, `${nickname} 加入斗兽棋，加入${team}队。`));
+  await sendCard(event, await renderAnimalChessMessage(room, `${nickname} 加入斗兽棋，加入${team}队。`));
 };

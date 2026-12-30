@@ -1,201 +1,83 @@
+import { Sprite } from "@src/shared/components/Artwork";
+import flag from "@src/assets/arcade/fluent/triangular_flag.svg";
 import React from "react";
-import css_output from "@src/assets/main.css";
-import { description } from "@src/app/config";
-import { type Game } from "@src/shared/types";
-import num0 from "@src/assets/minesweeper/num0.gif";
-import num1 from "@src/assets/minesweeper/num1.gif";
-import num2 from "@src/assets/minesweeper/num2.gif";
-import num3 from "@src/assets/minesweeper/num3.gif";
-import num4 from "@src/assets/minesweeper/num4.gif";
-import num5 from "@src/assets/minesweeper/num5.gif";
-import num6 from "@src/assets/minesweeper/num6.gif";
-import num7 from "@src/assets/minesweeper/num7.gif";
-import num8 from "@src/assets/minesweeper/num8.gif";
-import num9 from "@src/assets/minesweeper/num9.gif";
-import n0 from "@src/assets/minesweeper/0.gif";
-import n1 from "@src/assets/minesweeper/1.gif";
-import n2 from "@src/assets/minesweeper/2.gif";
-import n3 from "@src/assets/minesweeper/3.gif";
-import n4 from "@src/assets/minesweeper/4.gif";
-import n5 from "@src/assets/minesweeper/5.gif";
-import n6 from "@src/assets/minesweeper/6.gif";
-import n7 from "@src/assets/minesweeper/7.gif";
-import n8 from "@src/assets/minesweeper/8.gif";
-import boom from "@src/assets/minesweeper/boom.gif";
-import mark from "@src/assets/minesweeper/mark.gif";
-import mine from "@src/assets/minesweeper/mine.gif";
-import off from "@src/assets/minesweeper/off.gif";
-import ongoing from "@src/assets/minesweeper/ongoing.gif";
-import over from "@src/assets/minesweeper/over.gif";
-import win from "@src/assets/minesweeper/win.gif";
+import { BoardPage } from "@src/shared/components/Page";
+import type { Game } from "@src/shared/types";
 
-const boardMaxWidth = 792;
-const getCellSize = (game: Game) => {
-  return boardMaxWidth / game.col;
-};
-const getN = (num: number) => {
-  switch (num) {
-    case 0:
-      return n0;
-    case 1:
-      return n1;
-    case 2:
-      return n2;
-    case 3:
-      return n3;
-    case 4:
-      return n4;
-    case 5:
-      return n5;
-    case 6:
-      return n6;
-    case 7:
-      return n7;
-    case 8:
-      return n8;
-    case 9:
-      return num9;
-    default:
-      return num0;
-  }
-};
-const getNum = (num: number) => {
-  // 将数字转为字符串，再转为数组，并确保数字至少有三位
-  const numArr = num.toString().padStart(3, "0").split("");
+const colors = ["", "#165cb5", "#08724e", "#c6372a", "#5439a4", "#94332d", "#027385", "#273455", "#556476"];
 
-  // 生成图片数组
-  const imgArr = numArr.map((num) => {
-    switch (num) {
-      case "0":
-        return num0;
-      case "1":
-        return num1;
-      case "2":
-        return num2;
-      case "3":
-        return num3;
-      case "4":
-        return num4;
-      case "5":
-        return num5;
-      case "6":
-        return num6;
-      case "7":
-        return num7;
-      case "8":
-        return num8;
-      case "9":
-        return num9;
-      default:
-        return num0;
-    }
-  });
-  return imgArr;
-};
-
-const getSrc = (
-  game: Game,
-  key: string,
-  isMine: boolean,
-  value: number,
-  isOpen: boolean,
-  isFlag: boolean
-) => {
-  if (game.state === "lose") {
-    // 如果游戏失败，显示所有地雷,并标记出触发地雷的位置
-    if (isMine) {
-      return key === `${game.select.x}-${game.select.y}` ? boom : mine;
-    }
-    // 显示所有的格子
-    return getN(value);
-  }
-  // 游戏进行中
-  if (isOpen) {
-    // 如果格子已经打开
-    return isMine ? mine : getN(value);
-  } else {
-    // 如果格子未打开
-    return isFlag ? mark : off;
-  }
-};
-/**
- * @param param
- * @returns
- */
-export default function App({ game }: { game: Game }) {
-  const cellSize = getCellSize(game);
-  const boardWidth = cellSize * game.col;
-  const panelWidth = boardWidth + 8;
-
+export default function MinesweeperMap({ game }: { game: Game }) {
+  const size = Math.floor(750 / (game.col + 1));
+  const axis = Array.from({ length: game.col }, (_, i) => i);
+  const done = game.state !== "playing";
+  const label =
+    game.state === "lose" ? "踩到地雷" : game.state === "win" ? "排雷成功" : "剩余雷数 " + game.remain;
   return (
-    <html>
-      <head>
-        <link rel="stylesheet" href={css_output} />
-      </head>
-      <body style={{ background: "#CCCCCC", width: `${panelWidth}px` }}>
-        <div style={{ width: `${panelWidth}px` }}>
-          <div className="flex justify-between border-4 border-b-white border-r-white border-t-gray-500 border-l-gray-500">
-            <div className="flex">
-              {getNum(game.remain).map((img, index) => (
-                <img key={index} src={img} alt="" className="w-auto h-16" />
-              ))}
-            </div>
-
-            <div className="flex">
-              <img
-                src={
-                  game.state === "playing"
-                    ? ongoing
-                    : game.state === "win"
-                      ? win
-                      : over
-                }
-                alt=""
-                className="w-auto h-16"
-              />
-            </div>
-
-            <div className="flex">
-              {getNum(game.time).map((img, index) => (
-                <img key={index} src={img} alt="" className="w-auto h-16" />
-              ))}
-            </div>
-          </div>
-          <div
-            className="border-4 border-b-white border-r-white border-t-gray-500 border-l-gray-500"
-            style={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${game.col}, ${cellSize}px)`,
-              gridAutoRows: `${cellSize}px`,
-              width: `${boardWidth}px`,
-            }}
-          >
-            {Object.keys(game.map).map((key) => {
-              const { isMine, value, isOpen, isFlag, name } = game.map[key];
+    <BoardPage
+      id="minesweeper"
+      done={done}
+      status={label}
+      player={`${game.time} 秒`}
+      stats={[`${game.row} × ${game.col}　共 ${game.mine} 雷`, "已标记 " + (game.mine - game.remain)]}
+      hint={done ? "发送 /扫雷 开始新一局" : "/翻开 A0　·　/标记 B2　·　/取消标记 B2"}
+    >
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: `repeat(${game.col + 1},${size}px)`,
+          gridAutoRows: size,
+          background: "#153f5c",
+          padding: 6,
+          fontSize: Math.min(32, size * 0.64),
+          fontWeight: 800,
+          textAlign: "center",
+          lineHeight: size + "px",
+          color: "white",
+        }}
+      >
+        <div />
+        {axis.map((i) => (
+          <div key={i}>{i}</div>
+        ))}
+        {Array.from({ length: game.row }, (_, x) => (
+          <React.Fragment key={x}>
+            <div>{String.fromCharCode(65 + x)}</div>
+            {axis.map((y) => {
+              const cell = game.map[x + "-" + y];
+              const open = cell.isOpen || game.state === "lose";
+              const hit = open && cell.isMine && game.select.x === x && game.select.y === y;
               return (
                 <div
-                  className="flex justify-center items-center"
-                  key={key}
+                  key={y}
                   style={{
-                    width: `${cellSize}px`,
-                    height: `${cellSize}px`,
-                    backgroundImage: `url(${getSrc(game, key, isMine, value, isOpen, isFlag)})`,
-                    backgroundSize: "100% 100%",
-                    fontSize: `${Math.max(10, Math.floor(cellSize * 0.4))}px`,
-                    lineHeight: 1,
+                    margin: 1,
+                    display: "grid",
+                    placeItems: "center",
+                    borderRadius: Math.min(size * 0.12, 8),
+                    background: hit
+                      ? "#fe7554"
+                      : open
+                        ? "#f1f9f7"
+                        : cell.isFlag
+                          ? "#ffdc7f"
+                          : "linear-gradient(#91dfeb,#50b5cf)",
+                    boxShadow: open ? "none" : "inset 0 -4px #174f7952, inset 0 3px #ffffff87",
+                    color: open ? (cell.isMine ? "#183148" : colors[cell.value]) : "#bc3424",
                   }}
                 >
-                  {!isOpen && game.state === "playing" ? name : ""}
+                  {open && cell.isMine ? (
+                    <Sprite name="minesweeper" size={size - 5} />
+                  ) : open ? (
+                    cell.value || ""
+                  ) : cell.isFlag ? (
+                    <img src={flag} width={size - 4} height={size - 4} alt="旗" />
+                  ) : null}
                 </div>
               );
             })}
-          </div>
-
-          <div className="flex justify-center" style={{ width: `${panelWidth}px` }}>
-            {description}
-          </div>
-        </div>
-      </body>
-    </html>
+          </React.Fragment>
+        ))}
+      </div>
+    </BoardPage>
   );
 }
