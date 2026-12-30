@@ -1,7 +1,7 @@
 {
-  "name": "alemonjs-app",
-  "version": "1.0.7",
-  "description": "template app",
+  "name": "alemonjs-xianyu",
+  "version": "1.0.8",
+  "description": "咸鱼游戏厅",
   "main": "lib/index.js",
   "type": "module",
   "scripts": {
@@ -25,5 +25,5 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "gitHead": "38cc9de50efce8b48f231e0bab07d6aa87a20125"
+  "gitHead": "088e695edae4686850d87881948d18265d530d4a"
 }
