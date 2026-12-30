@@ -1,38 +1,29 @@
 {
   "name": "alemonjs-app",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "template app",
   "main": "lib/index.js",
   "type": "module",
   "scripts": {
     "dev": "npx lvy app.ts",
     "view": "npx lvy app.ts --jsxp",
-    "build": "npx lvy build",
     "smoke:games": "node scripts/game-smoke-check.mjs",
     "review": "npx alemonc start",
     "start": "npx pm2 startOrRestart pm2.config.cjs",
     "stop": "npx pm2 stop pm2.config.cjs",
     "delete": "npx pm2 delete pm2.config.cjs",
-    "test:router": "node --experimental-test-module-mocks --test --test-force-exit scripts/router-event-context.test.mjs"
+    "test:router": "node --test --test-force-exit scripts/router-event-context.test.mjs",
+    "test:agent": "node --experimental-test-module-mocks --test --test-force-exit scripts/gobang-agent.test.mjs",
+    "test:cards": "node --test --test-force-exit scripts/cards.test.mjs",
+    "test": "npm run build && npm run smoke:games && npm run test:router && npm run test:agent && npm run test:cards"
   },
   "exports": {
     ".": "./lib/index.js",
     "./package": "./package.json"
   },
-  "devDependencies": {
-    "@alemonjs/db": "^0.0.17",
-    "@alemonjs/gui": "^2.1.0-alpha.5",
-    "@alemonjs/onebot": "^2.1.16",
-    "@types/node": "^22",
-    "alemonjs": "2.1.89",
-    "cssnano": "^7",
-    "jsxp": "1.4.0",
-    "lvyjs": "^0.3.0-alpha.2",
-    "pm2": "^5",
-    "tailwindcss": "3"
-  },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
-  }
+  },
+  "gitHead": "afb4c55b79b88376fb3eb67b5a89f21f91e84ff9"
 }

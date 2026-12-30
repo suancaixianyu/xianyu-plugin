@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+node_modules
+/data
+/public
+/logs
+/log
+*.logs
+*.log
+yarn.lock
+packages/alemonjs-dev-skill/
+lib/
+
+alemon.*.yaml
