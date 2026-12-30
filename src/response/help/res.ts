@@ -1,6 +1,6 @@
 import { renderComponentIsHtmlToBuffer } from "jsxp";
 import { Text, Image, useMessage } from "alemonjs";
-import Help from "@src/image/conponent/help";
+import Help from "@src/shared/components/help";
 
 export default async (event) => {
   const [message] = useMessage(event);

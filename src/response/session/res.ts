@@ -1,4 +1,4 @@
-import { gameSession } from "@src/api";
+import { gameSession } from "@src/services/game-session";
 
 export default async (event, next) => {
   const rewritten = gameSession.rewriteActiveCommand(event);

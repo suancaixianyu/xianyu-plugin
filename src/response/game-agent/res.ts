@@ -2,7 +2,7 @@ import { Text, useMessage } from "alemonjs";
 import {
   getGameHubStatus,
   setSelectedOpponent,
-} from "@src/api/gameAgents";
+} from "@src/services/game-agent";
 
 const readArgument = (event: { __route?: { parsedArgs?: string[] }; MessageText?: string }) => {
   const routeArgs = event.__route?.parsedArgs?.join(" ").trim();

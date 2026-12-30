@@ -1,17 +1,17 @@
-import "../lib/api/games/index.js";
-import { boardRooms } from "../lib/api/boardRooms.js";
-import { gameRegistry } from "../lib/api/gameRegistry.js";
-import { gameSession } from "../lib/api/gameSession.js";
-import { createChineseChessRoom, pointKey } from "../lib/api/games/chineseChess/state.js";
+import "../lib/app/builtins.js";
+import { boardRooms } from "../lib/services/game-room.js";
+import { gameRegistry } from "../lib/services/game-registry.js";
+import { gameSession } from "../lib/services/game-session.js";
+import { createChineseChessRoom, pointKey } from "../lib/features/chinese-chess/domain/state.js";
 import {
   parseChineseChessCoordinateMove,
   parseChineseChessNotationMove,
-} from "../lib/api/games/chineseChess/parser.js";
+} from "../lib/features/chinese-chess/domain/parser.js";
 import {
   applyChineseChessMove,
   rollbackChineseChessMove,
   validateChineseChessMove,
-} from "../lib/api/games/chineseChess/rules.js";
+} from "../lib/features/chinese-chess/domain/rules.js";
 import {
   checkGobangWin,
   analyzeGobangTactics,
@@ -20,29 +20,29 @@ import {
   createGobangRoom,
   parseGobangMove,
   placeGobangMove,
-} from "../lib/api/games/gobang.js";
+} from "../lib/features/gobang/domain/game.js";
 import {
   markMinesweeperCells,
   openMinesweeperCells,
   snapshotVisibleMinesweeper,
-} from "../lib/api/games/minesweeper.js";
+} from "../lib/features/minesweeper/domain/game.js";
 import {
   actMinesweeperFromTool,
   exitMinesweeperFromTool,
   startMinesweeperFromTool,
-} from "../lib/api/gameAgents.js";
+} from "../lib/features/minesweeper/expose.js";
 import {
   applyAnimalChessMove,
   createAnimalChessRoom,
   parseAnimalChessMove,
   validateAnimalChessMove,
-} from "../lib/api/games/animalChess.js";
+} from "../lib/features/animal-chess/domain/game.js";
 import {
   points24Start, points24Snapshot, points24Action, points24Exit,
   sokobanStart, sokobanSnapshot, sokobanAction, sokobanExit,
   chineseChessStart, chineseChessSnapshot, chineseChessAction, chineseChessExit,
   animalChessStart, animalChessSnapshot, animalChessAction, animalChessExit,
-} from "../lib/api/gameToolActions.js";
+} from "../lib/expose/actions.js";
 
 const toolSession = (UserId) => ({ UserId, ChannelId: "tool-smoke", IsPrivate: false });
 const toolInput = (guid, UserId = "tool-user-1") => ({ guid, session: toolSession(UserId) });
