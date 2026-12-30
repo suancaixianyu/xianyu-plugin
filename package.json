@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-app",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "template app",
   "main": "lib/index.js",
   "type": "module",
@@ -25,5 +25,5 @@
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "gitHead": "afb4c55b79b88376fb3eb67b5a89f21f91e84ff9"
+  "gitHead": "38cc9de50efce8b48f231e0bab07d6aa87a20125"
 }
