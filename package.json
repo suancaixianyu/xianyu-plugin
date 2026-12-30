@@ -24,7 +24,6 @@
   },
   "devDependencies": {
     "@alemonjs/db": "^0.0.25",
-    "@alemonjs/gui": "^2.1.0-alpha.5",
     "@alemonjs/onebot": "^2.1.24",
     "@alemonjs/qq-bot": "2.1.63",
     "@types/node": "^22",
