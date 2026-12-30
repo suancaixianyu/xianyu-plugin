@@ -1,4 +1,5 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { menuRows } from "@src/shared/buttons";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -15,7 +16,7 @@ import {
   type GobangRoom,
 } from "@src/features/gobang/domain/game";
 import { requestGobangAgentTurn } from "@src/features/gobang/services/agent";
-import { getEventUserId, getTeamUserId, renderGobangMessage } from "@src/features/gobang/handlers/shared";
+import { getEventUserId, renderGobangMessage } from "@src/features/gobang/handlers/shared";
 
 const finishRoom = (event, room: GobangRoom, title: string) => {
   room.status = "finished";
@@ -32,6 +33,9 @@ export default async (event, next) => {
   const userId = getEventUserId(event);
   const room = boardRooms.getRoom(event, GOBANG_GAME) as GobangRoom | undefined;
 
+  if ((!room || room.status === "finished") && /五子棋落子/.test(event.MessageText)) {
+    return sendText(event, "请先开始五子棋。", menuRows("gobang"));
+  }
   if (!room || room.status === "finished") {
     if (typeof next === "function") {
       await next();
@@ -40,7 +44,12 @@ export default async (event, next) => {
   }
 
   if (room.status === "waiting") {
-    await message.send(format(Text("五子棋正在等待第二位玩家加入。")));
+    await sendText(event, "五子棋正在等待第二位玩家加入。", [
+      [
+        ["加入", "/加入五子棋"],
+        ["查看棋盘", "/查看棋盘 五子棋"],
+      ],
+    ]);
     return;
   }
 
@@ -133,7 +142,5 @@ export default async (event, next) => {
   boardRooms.saveRoom(event, GOBANG_GAME, room);
   gameSession.activate(event, GOBANG_GAME);
 
-  const currentUserId = getTeamUserId(room, room.state.current);
-  const currentName = currentUserId ? room.players[currentUserId]?.nickname : "";
-  await sendCard(event, await renderGobangMessage(room, currentName ? `轮到 ${currentName}。` : undefined));
+  await sendCard(event, await renderGobangMessage(room));
 };

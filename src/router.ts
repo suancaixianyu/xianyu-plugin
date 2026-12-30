@@ -17,7 +17,7 @@ router.res(
   {
     events: [...events],
   },
-  () => import("@src/response/session/res")
+  () => import("@src/response/session/res"),
 );
 
 const appGroup = router.group({
@@ -39,27 +39,38 @@ const registerAliases = (paths: string[], importer: () => Promise<unknown>) => {
   }
 };
 
+router.res(
+  {
+    events: [...events],
+    regular:
+      /^(?:[!！/#＃]\s*)?(?:(?:当前游戏|查看牌面|重新开始推箱子)|(?:查看棋盘|再来一局)(?:\s+(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点))?|请求结束(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点)|(?:确认|取消)操作\s+[a-f0-9-]+)$/,
+  },
+  () => import("@src/response/actions"),
+);
+
 for (const compactRoute of gameRegistry.getCompactRoutes()) {
   router.res(
     {
       events: [...events],
       regular: compactRoute.pattern,
     },
-    compactRoute.importer
+    compactRoute.importer,
   );
 }
 
 // 普通问候交给聊天插件；仅显式命令才由本插件响应。
-router.group({
-  routeText: { prefixes, stripPrefix: true, allowBare: false },
-}).use("你好", () => import("@src/response/hello/res"));
+router
+  .group({
+    routeText: { prefixes, stripPrefix: true, allowBare: false },
+  })
+  .use("你好", () => import("@src/response/hello/res"));
 registerAliases(
   ["帮助", "菜单", "指令", "咸鱼帮助", "xianyu帮助", "xy帮助", "咸鱼菜单", "插件帮助"],
-  () => import("@src/response/help/res")
+  () => import("@src/response/help/res"),
 );
 registerAliases(
   ["xy设置AI对手", "xianyu设置AI对手", "咸鱼设置AI对手"],
-  () => import("@src/response/game-agent/res")
+  () => import("@src/response/game-agent/res"),
 );
 
 for (const route of gameRegistry.getRoutes()) {

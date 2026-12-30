@@ -1,8 +1,5 @@
-import { Text, useMessage } from "alemonjs";
-import {
-  getGameHubStatus,
-  setSelectedOpponent,
-} from "@src/services/game-agent";
+import { sendText, type Button, type Rows } from "@src/infrastructure/platform/card";
+import { getGameHubStatus, setSelectedOpponent } from "@src/services/game-agent";
 
 const readArgument = (event: { __route?: { parsedArgs?: string[] }; MessageText?: string }) => {
   const routeArgs = event.__route?.parsedArgs?.join(" ").trim();
@@ -32,38 +29,43 @@ const renderStatus = (status: Awaited<ReturnType<typeof getGameHubStatus>>) => {
 };
 
 export default async (event) => {
-  const [message] = useMessage(event);
   const value = readArgument(event).toLowerCase();
   const guid = String(event.guid ?? "").trim();
-
-  if (!value) {
-    await message.send(format(Text(renderStatus(await getGameHubStatus(guid)))));
-    return;
-  }
-
+  const after: Rows = [
+    [
+      ["开始五子棋", "/五子棋"],
+      ["修改设置", "/xy设置AI对手"],
+    ],
+  ];
   if (["关闭", "close", "off", "builtin", "内置"].includes(value)) {
     await setSelectedOpponent(guid);
-    await message.send(format(Text("已为当前会话恢复内置 AI。")));
-    return;
+    return sendText(event, "已为当前会话恢复内置 AI。", after);
   }
-
   const status = await getGameHubStatus(guid);
-  const target = status.agents.find((agent) => agent.id.toLowerCase() === value);
-  if (!target) {
-    await message.send(
-      format(Text(`未找到订阅的 AI 对手“${value}”。\n${renderStatus(status)}`))
-    );
-    return;
-  }
-  if (!target.ready) {
-    await message.send(
-      format(Text(`AI 对手“${target.name}”当前不可接管：${target.reason || "未处于默认工具模式"}`))
-    );
-    return;
-  }
-
-  await setSelectedOpponent(guid, target.id);
-  await message.send(
-    format(Text(`已为当前会话设置 AI 对手：${target.name}。新的五子棋将由它执白棋。`))
+  const agents = status.agents.filter(
+    (a) => a.ready && a.games?.includes("gobang") && /^[\w.-]+$/.test(a.id),
   );
+  const rows: Rows = agents.slice(0, 4).map((a) => [
+    [
+      Array.from(a.name || a.id)
+        .slice(0, 9)
+        .join(""),
+      `/xy设置AI对手 ${a.id}`,
+    ] as Button,
+  ]);
+  rows.push([
+    ["内置AI", "/xy设置AI对手 builtin"],
+    ["关闭", "/xy设置AI对手 关闭"],
+  ]);
+  if (!value) return sendText(event, renderStatus(status), rows);
+  const target = status.agents.find((agent) => agent.id.toLowerCase() === value);
+  if (!target) return sendText(event, `未找到订阅的 AI 对手“${value}”。\n${renderStatus(status)}`, rows);
+  if (!target.ready)
+    return sendText(
+      event,
+      `AI 对手“${target.name}”当前不可接管：${target.reason || "未处于默认工具模式"}`,
+      rows,
+    );
+  await setSelectedOpponent(guid, target.id);
+  return sendText(event, `已为当前会话设置 AI 对手：${target.name}。新的五子棋将由它执白棋。`, after);
 };

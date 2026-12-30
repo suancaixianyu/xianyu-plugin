@@ -18,7 +18,7 @@ export default async (event) => {
 
   if (current?.status === "playing" || current?.status === "waiting") {
     if (current.players[userId]) gameSession.activate(event, GOBANG_GAME);
-    await sendCard(event, await renderGobangMessage(current, "当前已有五子棋对局进行中"));
+    await sendCard(event, await renderGobangMessage(current));
     return;
   }
 
@@ -47,5 +47,5 @@ export default async (event) => {
   const title = agent
     ? `五子棋开始，${agent.name} 执白棋。它将通过默认工具读取棋局并落子。黑棋先手，发送“/落子 横坐标 纵坐标”，例如“/落子 8 8”。`
     : "五子棋开始，人机对战，黑棋先手。发送“/落子 横坐标 纵坐标”，例如“/落子 8 8”。";
-  await sendCard(event, await renderGobangMessage(room, title));
+  await sendCard(event, await renderGobangMessage(room, undefined, title));
 };

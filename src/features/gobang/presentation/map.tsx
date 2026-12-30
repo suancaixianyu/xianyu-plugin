@@ -50,10 +50,15 @@ export default function GobangMap({ room }: { room: GobangRoom }) {
             : room.state.current + "棋落子"
       }
       player={done ? "" : getPlayerName(room)}
-      stats={[room.state.mode === "versus" ? "双人对战" : "人机对战", "已落 " + room.state.moveCount + " 子"]}
+      stats={[
+        room.state.mode === "versus"
+          ? "双人对战"
+          : "人机对战 · " + (Object.values(room.players).find((p) => p.team === "白")?.nickname || "AI"),
+        "已落 " + room.state.moveCount + " 子",
+      ]}
       hint={
         done
-          ? "发送 /结束五子棋 关闭棋局"
+          ? "发送 /再来一局 沿用上局设置"
           : room.status === "waiting"
             ? "发送 /加入五子棋 参与对局"
             : "/落子 8 8　·　先横后纵，坐标从 1 开始"

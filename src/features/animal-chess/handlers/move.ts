@@ -1,4 +1,5 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { menuRows } from "@src/shared/buttons";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { playMove } from "../services/game";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
@@ -16,12 +17,12 @@ export default async (event) => {
   const room = boardRooms.getRoom(event, ANIMAL_CHESS_GAME) as AnimalChessRoom | undefined;
 
   if (!room || room.status === "finished") {
-    await message.send(format(Text("请先发送 /发起斗兽棋 或 /加入斗兽棋。")));
+    await sendText(event, "请先发送 /发起斗兽棋 或 /加入斗兽棋。", menuRows("animal-chess"));
     return;
   }
 
   if (room.status === "waiting") {
-    await message.send(format(Text("斗兽棋正在等待第二位玩家加入。")));
+    await sendText(event, "斗兽棋正在等待第二位玩家加入。", menuRows("animal-chess"));
     return;
   }
 

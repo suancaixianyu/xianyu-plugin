@@ -11,7 +11,7 @@ export const gameHelp = (id: GameId, component: React.ComponentType) => async (e
   const playing = game?.state === "playing" || game?.status === "playing";
   const rows =
     room || playing
-      ? playRows(id, room?.status ?? "playing")
+      ? playRows(id, room?.status ?? "playing", Boolean(room && "undoRequest" in room && room.undoRequest))
           .map((row) => row.filter(([label]) => label !== "玩法"))
           .filter((row) => row.length)
       : menuRows(id);

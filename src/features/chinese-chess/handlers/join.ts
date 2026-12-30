@@ -34,8 +34,8 @@ export default async (event) => {
   const userId = getEventUserId(event);
   const nickname = getEventNickname(event);
   const requestedTeam = parseRequestedTeam(event);
-  const room =
-    boardRooms.getRoom<ChineseChessRoom["state"]>(event, CHINESE_CHESS_GAME) ?? createChineseChessRoom();
+  const existing = boardRooms.getRoom<ChineseChessRoom["state"]>(event, CHINESE_CHESS_GAME);
+  const room = existing && existing.status !== "finished" ? existing : createChineseChessRoom();
 
   if (room.players[userId]) {
     gameSession.activate(event, CHINESE_CHESS_GAME);
@@ -45,7 +45,9 @@ export default async (event) => {
 
   const team = getNextTeam(room, requestedTeam);
   if (!team) {
-    await message.send(format(Text("当前已有对局，请发送“/加入中国象棋红”或“/加入中国象棋黑”加入对应阵营。")));
+    await message.send(
+      format(Text("当前已有对局，请发送“/加入中国象棋红”或“/加入中国象棋黑”加入对应阵营。")),
+    );
     return;
   }
 

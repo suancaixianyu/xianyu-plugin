@@ -44,6 +44,9 @@ export default function Help() {
         <p style={{ fontSize: 22, textAlign: "center", marginTop: 26 }}>
           五子棋默认人机对战　·　双人请发 <b>/发起五子棋</b>
         </p>
+        <p style={{ fontSize: 21, textAlign: "center", marginTop: 10 }}>
+          查看进度 <b>/当前游戏</b>　·　沿用上局设置 <b>/再来一局</b>
+        </p>
       </main>
     </Page>
   );

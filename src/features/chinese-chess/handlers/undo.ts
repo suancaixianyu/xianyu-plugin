@@ -1,4 +1,5 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { undoRows } from "@src/shared/buttons";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -63,12 +64,10 @@ export default async (event) => {
     };
     boardRooms.saveRoom(event, CHINESE_CHESS_GAME, room);
     gameSession.activate(event, CHINESE_CHESS_GAME);
-    await sendCard(
+    await sendText(
       event,
-      await renderChineseChessMessage(
-        room,
-        `${player.nickname || userId} 请求悔棋，${room.players[approverUserId].nickname || approverUserId} 可回复“/同意”或“/拒绝”。`,
-      ),
+      `${player.nickname || userId} 请求悔棋，${room.players[approverUserId].nickname || approverUserId} 可回复“/同意”或“/拒绝”。`,
+      undoRows,
     );
     return;
   }
@@ -83,13 +82,13 @@ export default async (event) => {
     return;
   }
 
-  const requester = room.players[room.undoRequest.requesterUserId];
-
   if (action === "reject") {
     room.undoRequest = undefined;
     boardRooms.saveRoom(event, CHINESE_CHESS_GAME, room);
     gameSession.activate(event, CHINESE_CHESS_GAME);
-    await message.send(format(Text(`已拒绝悔棋，继续由${room.state.current}方行动。`)));
+    await sendText(event, `已拒绝悔棋，继续由${room.state.current}方行动。`, [
+      [["继续对局", "/查看棋盘 中国象棋"]],
+    ]);
     return;
   }
 
@@ -102,11 +101,5 @@ export default async (event) => {
 
   boardRooms.saveRoom(event, CHINESE_CHESS_GAME, room);
   gameSession.activate(event, CHINESE_CHESS_GAME);
-  await sendCard(
-    event,
-    await renderChineseChessMessage(
-      room,
-      `已同意悔棋，回到上一步。${requester?.nickname || "申请方"} 继续行动。`,
-    ),
-  );
+  await sendCard(event, await renderChineseChessMessage(room));
 };

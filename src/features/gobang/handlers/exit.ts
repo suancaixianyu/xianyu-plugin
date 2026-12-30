@@ -1,3 +1,5 @@
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
+import { menuRows } from "@src/shared/buttons";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -7,7 +9,7 @@ import {
   GOBANG_GAME,
   type GobangRoom,
 } from "@src/features/gobang/domain/game";
-import { getEventUserId } from "@src/features/gobang/handlers/shared";
+import { getEventUserId, renderGobangMessage } from "@src/features/gobang/handlers/shared";
 
 export default async (event) => {
   const [message] = useMessage(event);
@@ -39,8 +41,10 @@ export default async (event) => {
   boardRooms.removeRoom(event, GOBANG_GAME);
   gameSession.deactivate(event, GOBANG_GAME);
   if (room.status !== "playing") {
-    await message.send(format(Text("五子棋已结束，房间已关闭。")));
+    await sendText(event, "五子棋已结束，房间已关闭。", menuRows("gobang"));
     return;
   }
-  await message.send(format(Text(`五子棋已结束，${winner}获胜。`)));
+  room.status = "finished";
+  room.winner = loser === "黑" ? "白" : "黑";
+  await sendCard(event, await renderGobangMessage(room, `五子棋已结束，${winner}获胜。`));
 };

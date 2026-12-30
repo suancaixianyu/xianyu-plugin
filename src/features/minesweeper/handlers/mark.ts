@@ -1,3 +1,5 @@
+import { sendText } from "@src/infrastructure/platform/card";
+import { menuRows } from "@src/shared/buttons";
 import { Text, useMessage } from "alemonjs";
 import { type Game } from "@src/shared/types";
 import { MINESWEEPER_GAME, markMinesweeperCells } from "@src/features/minesweeper/domain/game";
@@ -22,7 +24,7 @@ export default async (event) => {
   const game = gamePools.getGame<Game>(event, MINESWEEPER_GAME);
 
   if (!game) {
-    await message.send(format(Text("请先开始游戏：/扫雷")));
+    await sendText(event, "请先开始游戏：/扫雷", menuRows("minesweeper"));
     return;
   }
 

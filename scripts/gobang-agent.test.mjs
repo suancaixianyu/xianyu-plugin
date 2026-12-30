@@ -78,7 +78,9 @@ test("等待 AI 时结束对局，旧请求返回后不会保存旧房间", { ti
   });
   try {
     await app.mount(plugin);
-    assert.match((await send("五子棋")).messages[0].text, /测试对手/);
+    const opened = (await send("五子棋")).messages[0];
+    assert.ok(opened.nodes.some(n=>n.type==="Image"));
+    assert.equal(opened.text, "");
     const move = send("落子 8 8");
     const guid = await Promise.race([entered.promise, move.then(() => assert.fail("未进入外部 AI 回合"))]);
     assert.match((await send("结束五子棋")).messages[0].text, /已结束/);

@@ -204,7 +204,7 @@ export default function ChineseChessMap({
       stats={["上一步　" + lastMoveText, viewTeam + "方视角"]}
       hint={
         done
-          ? "发送 /结束中国象棋 关闭棋局"
+          ? "发送 /再来一局 沿用上局设置"
           : room.status === "waiting"
             ? "发送 /加入中国象棋 参与对局"
             : "/移子 D1 E1　·　也可发送棋谱，例如 /兵一进一"

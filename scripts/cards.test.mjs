@@ -72,7 +72,7 @@ for (const kind of ["groupMessage", "privateMessage"]) {
       return route(client, event, params.format, { replyId: params.replyId });
     });
     let i = 0;
-    const run = async (text) => {
+    const run = async (text, image = true) => {
       const event = app.events[kind](
         { platform: "qq-bot", userId: "player", groupId: "group", botId: "local" },
         { MessageText: text, MessageId: String(++i) },
@@ -81,29 +81,69 @@ for (const kind of ["groupMessage", "privateMessage"]) {
       assert.deepEqual(result.errors, []);
       assert.equal(requests.length, 1, text);
       const body = requests.pop();
-      assert.equal(body.msg_type, 7);
-      assert.equal(body.media.file_info, "image");
+      if (image) {
+        assert.equal(body.msg_type, 7);
+        assert.equal(body.media.file_info, "image");
+      } else {
+        assert.ok(!body.media);
+        assert.ok(body.content || body.markdown?.content, text);
+      }
       assert.ok(body.keyboard?.content.rows.length, text);
       const actions = body.keyboard.content.rows.flatMap((row) => row.buttons.map((b) => b.action));
       return { body, actions, event };
     };
+    const hello = await run("/你好",false);
+    assert.equal(hello.actions[0].data,"/咸鱼帮助");
+    const status = await run("/xy设置AI对手",false);
+    assert.ok(status.actions.some(a=>a.data==="/xy设置AI对手 关闭"));
     const home = await run("/咸鱼帮助");
     assert.equal(home.actions.length, 6);
     const help = await run(home.actions.find((a) => a.data === "/推箱子帮助").data);
     const play = await run(help.actions.find((a) => a.data === "/推箱子").data);
-    assert.equal(play.actions.find((a) => a.data === "/结束推箱子").enter, false);
+    assert.equal(play.actions.find((a) => a.data === "/请求结束推箱子").enter, true);
     const up = play.actions.find((a) => a.data === "/推箱子移动 w");
     assert.equal(up.enter, true);
     const moved = await run(up.data);
     assert.equal(gamePools.getGame(moved.event, "sokoban").moveCount, 1);
     const undone = await run(moved.actions.find((a) => a.data === "/推箱子撤回").data);
-    assert.match(undone.body.content, /已撤回/);
+    assert.equal(gamePools.getGame(undone.event, "sokoban").moveCount, 0);
+    const blocked = await run("/推箱子撤回",false);
+    assert.ok(blocked.actions.some(a=>a.data==="/推箱子移动 w"));
+    const list=await run("/推箱子关卡列表 2");
+    assert.ok(list.actions.some(a=>a.data==="/推箱子7"));
+    assert.ok(list.actions.some(a=>a.data==="/推箱子关卡列表 3"));
+    const change=await run("/推箱子7",false);
+    const confirm=change.actions.find(a=>a.data.startsWith("/确认操作 ")).data;
+    await run(confirm);
+    assert.equal(gamePools.getGame(play.event,"sokoban").levelIndex,6);
+    const reset=await run("/重新开始推箱子",false);
+    await run(reset.actions.find(a=>a.data.startsWith("/取消操作 ")).data,false);
+    const stop=await run("/请求结束推箱子",false);
+    await run(stop.actions.find(a=>a.data.startsWith("/确认操作 ")).data,false);
+    assert.equal(gamePools.getGame(play.event,"sokoban"),undefined);
+    const replay=await run("/再来一局");
+    assert.equal(gamePools.getGame(replay.event,"sokoban").levelIndex,6);
+    const last=await run("/推箱子关卡列表 3");
+    assert.ok(last.actions.some(a=>a.data==="/推箱子15"));
+    assert.ok(!last.actions.some(a=>a.data==="/推箱子16"));
     const hand = await run("/开始24点");
+    assert.equal(hand.actions.find(a=>a.data.trim()==="/24点解").enter,false);
+    const wrong=await run("/解 99",false);
+    assert.ok(wrong.actions.some(a=>a.data==="/查看牌面"));
+    await run("/查看牌面");
+    await run("/当前游戏");
     const game = gamePools.getGame(hand.event, "points24");
     game.cards = ["8", "2", "3", "A"];
     const done = await run("解 (8-2)*(3+1)");
     assert.match(done.body.content, /计算正确/);
-    assert.ok(done.actions.some((a) => a.data === "/开始24点"));
+    assert.ok(done.actions.some((a) => a.data === "/再来一局 24点"));
+    const tool=await run("/推箱子关卡工具",false);
+    assert.ok(tool.actions.some(a=>a.type===0 && a.data.startsWith("https://")));
+    const mines=await run("/扫雷难度 困难");
+    assert.equal(mines.actions.filter(a=>a.enter===false).length,3);
+    await run("/结束扫雷",false);
+    await run("/再来一局 扫雷");
+    assert.equal(gamePools.getGame(mines.event,"minesweeper").mine,99);
   });
 }
 

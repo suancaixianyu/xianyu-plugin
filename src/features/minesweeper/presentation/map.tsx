@@ -19,7 +19,7 @@ export default function MinesweeperMap({ game }: { game: Game }) {
       status={label}
       player={`${game.time} 秒`}
       stats={[`${game.row} × ${game.col}　共 ${game.mine} 雷`, "已标记 " + (game.mine - game.remain)]}
-      hint={done ? "发送 /扫雷 开始新一局" : "/翻开 A0　·　/标记 B2　·　/取消标记 B2"}
+      hint={done ? "发送 /再来一局 沿用上局设置" : "/翻开 A0　·　/标记 B2　·　/取消标记 B2"}
     >
       <div
         style={{

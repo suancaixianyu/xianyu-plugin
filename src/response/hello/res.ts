@@ -1,6 +1,2 @@
-import { Text, useMessage } from "alemonjs";
-
-export default async (event) => {
-  const [message] = useMessage(event);
-  await message.send(format(Text("你好")));
-};
+import { sendText } from "@src/infrastructure/platform/card";
+export default async (event) => sendText(event, "你好", [[["游戏大厅", "/咸鱼帮助"]]]);

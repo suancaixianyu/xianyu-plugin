@@ -24,7 +24,7 @@ export default function Hand({
       player={answer ? time + " 秒" : "加减乘除 · 括号"}
       done={!!answer}
       stats={["本局手牌", "A = 1　J = 11　Q = 12　K = 13"]}
-      hint={answer ? answer + " = 24" : "发送「/解 表达式」作答，四张牌各用一次"}
+      hint={answer ? answer + " = 24" : "四张牌各用一次　·　示例 /解 (8-2)*(3+1)"}
     >
       <div
         style={{

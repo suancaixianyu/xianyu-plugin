@@ -63,6 +63,7 @@ export default function GameHelp({ id, subtitle, badge, commands, tips, flow }: 
             marginTop: 19,
           }}
         >
+          <p>· {id === "points24" ? "/查看牌面" : "/查看棋盘"} 查看本局，结束后可发 /再来一局。</p>
           {tips.map((tip) => (
             <p key={tip}>· {tip}</p>
           ))}

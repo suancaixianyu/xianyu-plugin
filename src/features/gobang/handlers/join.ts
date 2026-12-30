@@ -1,4 +1,4 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gameSession } from "@src/services/game-session";
@@ -26,7 +26,7 @@ export default async (event) => {
   const nickname = getEventNickname(event);
   let room = boardRooms.getRoom(event, GOBANG_GAME) as GobangRoom | undefined;
 
-  if (!room) {
+  if (!room || room.status === "finished") {
     room = createGobangRoom("versus");
   }
 
@@ -37,7 +37,9 @@ export default async (event) => {
 
   if (room.players[userId]) {
     gameSession.activate(event, GOBANG_GAME);
-    await message.send(format(Text(`你已加入五子棋，当前是${room.players[userId].team}棋。`)));
+    await sendText(event, `你已加入五子棋，当前是${room.players[userId].team}棋。`, [
+      [["查看棋盘", "/查看棋盘 五子棋"]],
+    ]);
     return;
   }
 

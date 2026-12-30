@@ -67,7 +67,7 @@ export default function AnimalChessMap({ room }: { room: AnimalChessRoom }) {
       stats={["红队  vs  蓝队", "已走 " + room.state.moveCount + " 步"]}
       hint={
         done
-          ? "发送 /结束斗兽棋 关闭棋局"
+          ? "发送 /再来一局 沿用上局设置"
           : room.status === "waiting"
             ? "发送 /加入斗兽棋 参与对局"
             : "/移动 A0 B0　·　字母表示行，数字表示列"

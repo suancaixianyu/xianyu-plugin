@@ -1,3 +1,4 @@
+import { rememberRound } from "@src/services/round-history";
 import { gameSession } from "./game-session";
 import type { GameType, ScopedEvent } from "@src/shared/types";
 
@@ -39,6 +40,7 @@ const openings = new Map<string, symbol>();
 
 function releasePlayers(event: ScopedEvent, game: GameType, room: BoardRoom) {
   for (const player of Object.values(room.players)) {
+    rememberRound({ ...event, UserId: player.userId }, game, room.state);
     gameSession.deactivate({ ...event, UserId: player.userId }, game);
   }
 }
@@ -72,7 +74,7 @@ export const boardRooms = {
   saveRoom: <TState, TPlayerMeta = unknown>(
     event: ScopedEvent,
     game: GameType,
-    room: BoardRoom<TState, TPlayerMeta>
+    room: BoardRoom<TState, TPlayerMeta>,
   ) => {
     const scopeKey = buildRoomScopeKey(event);
     room.updatedAt = Date.now();
@@ -92,7 +94,7 @@ export const boardRooms = {
   saveRoomByGuid: <TState, TPlayerMeta = unknown>(
     guid: string,
     game: GameType,
-    room: BoardRoom<TState, TPlayerMeta>
+    room: BoardRoom<TState, TPlayerMeta>,
   ) => {
     room.updatedAt = Date.now();
     openings.delete(`guid:${guid}:${game}`);
@@ -101,6 +103,9 @@ export const boardRooms = {
   },
 };
 
-export const roomPlayers = (room: BoardRoom) => Object.values(room.players).map((player) => ({
-  userId: player.userId, nickname: player.nickname, team: player.team,
-}));
+export const roomPlayers = (room: BoardRoom) =>
+  Object.values(room.players).map((player) => ({
+    userId: player.userId,
+    nickname: player.nickname,
+    team: player.team,
+  }));

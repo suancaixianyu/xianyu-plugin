@@ -1,4 +1,6 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { rememberRound } from "@src/services/round-history";
+import { menuRows, playRows } from "@src/shared/buttons";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { advance } from "../services/game";
 import { Text, useMessage } from "alemonjs";
 import { gamePools } from "@src/services/game-pools";
@@ -11,7 +13,7 @@ export default async (event) => {
   const game = gamePools.getGame<SokobanGameState>(event, SOKOBAN_GAME);
 
   if (!game) {
-    await message.send(format(Text("请先开始游戏：/推箱子")));
+    await sendText(event, "请先开始游戏：/推箱子", menuRows("sokoban"));
     return;
   }
 
@@ -24,7 +26,7 @@ export default async (event) => {
   const result = advance(game, directions);
   if (!result.moved) {
     gameSession.activate(event, SOKOBAN_GAME);
-    await sendCard(event, await renderSokobanMessage(game, "这一步没有移动成功"));
+    await sendText(event, "这一步没有移动成功", playRows("sokoban", "playing"));
     return;
   }
 
@@ -46,6 +48,7 @@ export default async (event) => {
     }
 
     gamePools.saveGame(event, SOKOBAN_GAME, game);
+    rememberRound(event, SOKOBAN_GAME, game);
     gameSession.deactivate(event, SOKOBAN_GAME);
     await sendCard(
       event,

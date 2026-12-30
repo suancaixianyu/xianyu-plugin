@@ -1,4 +1,5 @@
-import { sendCard } from "@src/infrastructure/platform/card";
+import { menuRows } from "@src/shared/buttons";
+import { sendCard, sendText } from "@src/infrastructure/platform/card";
 import { playMove } from "../services/game";
 import { Text, useMessage } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
@@ -17,12 +18,12 @@ export default async (event) => {
   const room = boardRooms.getRoom(event, CHINESE_CHESS_GAME) as ChineseChessRoom | undefined;
 
   if (!room || room.status === "waiting") {
-    await message.send(format(Text("请先发送 /发起中国象棋 或 /加入中国象棋。")));
+    await sendText(event, "请先发送 /发起中国象棋 或 /加入中国象棋。", menuRows("chinese-chess"));
     return;
   }
 
   if (room.status === "finished") {
-    await message.send(format(Text("本局中国象棋已经结束，请重新发起。")));
+    await sendText(event, "本局中国象棋已经结束，请重新发起。", menuRows("chinese-chess"));
     return;
   }
 

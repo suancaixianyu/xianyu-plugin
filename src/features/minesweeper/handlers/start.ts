@@ -12,7 +12,8 @@ const getDifficulty = (event: { __route?: { parsedArgs?: string[] }; MessageText
   return source.match(/(简单|中等|困难)/)?.[0] || "简单";
 };
 
-export default async (event) => {
+export default async (event) => startMine(event, getDifficulty(event));
+export async function startMine(event, level: string = "简单") {
   // 获取游戏，如果游戏的状态不是playing，那么就是结束了，可以开始新的游戏
   const game = gamePools.getGame<Game>(event, MINESWEEPER_GAME);
   if (game && game.state != "playing") {
@@ -26,11 +27,10 @@ export default async (event) => {
     return;
   }
 
-  const level = getDifficulty(event);
   const newgame = createMinesweeperGame(level as "简单" | "中等" | "困难");
   gamePools.saveGame(event, MINESWEEPER_GAME, newgame);
   gameSession.activate(event, MINESWEEPER_GAME);
   // 作用域绑定放在开局之后：此时 gamePools 已经写入该会话的对局。
   bindMinesweeperSession(event.guid, event);
   await sendMineBoard(event, newgame);
-};
+}

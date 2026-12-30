@@ -55,7 +55,7 @@ export default function SokobanMap({ game }: { game: SokobanGameState }) {
           cells.filter((n) => n === 3 || n === 5).length,
         game.moveCount + " 步",
       ]}
-      hint="/w 上　/a 左　/s 下　/d 右　·　可连续移动"
+      hint={done ? "发送 /推箱子关卡列表 选择关卡" : "/w 上　/a 左　/s 下　/d 右　·　可连续移动"}
     >
       <div
         style={{

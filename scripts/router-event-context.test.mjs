@@ -30,7 +30,7 @@ const setup = async (t) => {
       MessageText, MessageId: String(++id),
     });
     assert.deepEqual(result.errors, []);
-    return result.messages.map((m) => m.text);
+    return result.messages.map((m) => m.nodes.some(n=>n.type==="Image") && !m.text ? "[图片]" : m.text);
   };
   return { send, passed };
 };
@@ -57,9 +57,9 @@ test("斜杠为首选，旧前缀和裸指令仍能处理别名、参数和局�
   const status = (await send("/xy设置AI对手"))[0];
   assert.ok(status.includes("/xy设置AI对手 aichat"));
   assert.ok(status.includes("/xy设置AI对手 关闭"));
-  assert.ok((await send("/开始24点"))[0].includes("/解 表达式"));
+  assert.deepEqual(await send("/开始24点"), ["[图片]"]);
   for (const prefix of ["/", "#", "＃", "!", "！", ""]) {
-    assert.match((await send(prefix + "推箱子关卡列表"))[0], /\/推箱子1　/);
+    assert.deepEqual(await send(prefix + "推箱子关卡列表"), ["[图片]"]);
     for (const input of ["24点答题 99", "答题 99", "解 99", "= 99"]) {
       assert.match((await send(prefix + input))[0], /未抽取/, prefix + input);
     }
@@ -71,7 +71,7 @@ test("群聊和私聊交互事件均可开局、答题和退出", async (t) => {
   const { send } = await setup(t);
   for (const personal of [false, true]) {
     const click = (text) => send(text, "one", personal, "group", "interaction.create");
-    assert.match((await click("/24点"))[0], /游戏开始/);
+    assert.deepEqual(await click("/24点"), ["[图片]"]);
     assert.match((await click("/答 99"))[0], /未抽取/);
     assert.match((await click("/退出24点"))[0], /已结束/);
   }
@@ -79,7 +79,7 @@ test("群聊和私聊交互事件均可开局、答题和退出", async (t) => {
 
 test("24点快捷输入、群聊与私聊、不同群和不同玩家独立", async (t) => {
   const { send } = await setup(t);
-  assert.match((await send("/二十四点"))[0], /游戏开始/);
+  assert.deepEqual(await send("/二十四点"), ["[图片]"]);
   for (const args of [["two"], ["one", true], ["one", false, "other"]]) {
     assert.match((await send("退出24点", ...args))[0], /没有进行中/);
   }
@@ -162,13 +162,13 @@ test("真实消息派发和 JSXP 出图覆盖菜单、单人操作及双人棋�
   await command("结束扫雷", false);
   await command("推箱子3");
   await command("w");
-  assert.match(await command("撤回"), /已撤回/);
+  assert.equal(await command("撤回"), "");
   await command("结束推箱子", false);
   for (const [name, move] of [["五子棋", "落子 8 8"], ["象棋", "移子 D1 E1"], ["斗兽棋", "移动 A0 B0"]]) {
     assert.match(await command("发起" + name, true), /发起/);
     await command("加入" + name, true, "blue");
     await command(move);
-    assert.match(await command("结束" + name, false), /结束/);
+    assert.match(await command("结束" + name, true), /结束/);
   }
 });
 
@@ -257,8 +257,59 @@ test("五子棋旁观者查看棋盘不会丢失当前单人游戏", async (t) =
   const { send } = await setup(t);
   await send("发起五子棋", "player");
   await send("24点", "observer");
-  assert.match((await send("五子棋", "observer"))[0], /已有五子棋/);
+  assert.deepEqual(await send("五子棋", "observer"), ["[图片]"]);
   assert.match((await send("答 99", "observer"))[0], /未抽取/);
   await send("结束五子棋", "player");
   assert.match((await send("答 99", "observer"))[0], /未抽取/);
+});
+
+test("重置与退出确认绑定玩家、会话和当前对局，过期按钮不能结束新局",async t=>{
+  const {send}=await setup(t);
+  const state=()=>gamePools.getGame({UserId:"one",ChannelId:"group"},"sokoban");
+  const ticket=async command=>(await send(command))[0].match(/\/确认操作 [\da-f-]+/)[0];
+  await send("/推箱子");
+  await send("/w");
+  const old=state();
+  const reset=await ticket("/重新开始推箱子");
+  for(const args of [["two"],["one",true],["one",false,"other"]]){
+    assert.match((await send(reset,...args))[0],/过期/);
+  }
+  assert.equal(state(),old);
+  assert.equal(old.moveCount,1);
+  assert.deepEqual(await send(reset),["[图片]"]);
+  assert.notEqual(state(),old);
+  assert.equal(state().moveCount,0);
+  assert.match((await send(reset))[0],/过期/);
+  const stop=await ticket("/请求结束推箱子");
+  await send("/结束推箱子");
+  await send("/推箱子3");
+  assert.match((await send(stop))[0],/过期/);
+  assert.equal(state().levelIndex,2);
+});
+
+test("棋局查看不改变落子，认输出结算图，双方可按原模式重开",async t=>{
+  const {send}=await setup(t);
+  for(const name of ["五子棋","中国象棋","斗兽棋"]){
+    assert.match((await send("/发起"+name,"red"))[0],/发起/);
+    const cancel=(await send("/请求结束"+name,"red"))[0].match(/\/确认操作 [\da-f-]+/)[0];
+    await send("/加入"+name,"blue");
+    assert.match((await send(cancel,"red"))[0],/过期/);
+    assert.match((await send("/请求结束"+name,"observer"))[0],/本人/);
+    assert.deepEqual(await send("/查看棋盘","blue"),["[图片]"]);
+    assert.match((await send("/结束"+name,"red"))[0],/获胜/);
+    assert.match((await send("/再来一局","blue"))[0],/发起/);
+    assert.match((await send("/再来一局","red"))[0],/已有对局/);
+    await send("/结束"+name,"blue");
+  }
+});
+
+test("同意悔棋只回棋盘，未获授权的第三人不能批准",async t=>{
+  const {send}=await setup(t);
+  await send("/发起象棋","red");
+  await send("/加入象棋","black");
+  assert.deepEqual(await send("/移子 D1 E1","red"),["[图片]"]);
+  assert.match((await send("/悔棋","red"))[0],/请求悔棋/);
+  assert.match((await send("/中国象棋同意","other"))[0],/没加入/);
+  assert.deepEqual(await send("/同意","black"),["[图片]"]);
+  assert.deepEqual(await send("/移子 D1 E1","red"),["[图片]"]);
 });

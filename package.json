@@ -1,7 +1,7 @@
 {
-  "name": "alemonjs-app",
+  "name": "alemonjs-xianyu",
   "version": "1.0.5",
-  "description": "template app",
+  "description": "咸鱼游戏厅",
   "main": "lib/index.js",
   "type": "module",
   "scripts": {

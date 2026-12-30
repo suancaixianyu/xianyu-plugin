@@ -1,3 +1,5 @@
+import { clearConfirmations } from "@src/services/confirmation";
+import { clearRoundHistory } from "@src/services/round-history";
 import { logger } from "alemonjs";
 import { boardRooms } from "@src/services/game-room";
 import { gamePools } from "@src/services/game-pools";
@@ -11,6 +13,8 @@ export const lifecycle = {
   },
   onDispose() {
     clearPendingTurns();
+    clearConfirmations();
+    clearRoundHistory();
     clearMinesweeperScopes();
     clearToolSessions();
     boardRooms.clear();

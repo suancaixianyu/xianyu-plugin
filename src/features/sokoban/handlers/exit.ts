@@ -1,3 +1,6 @@
+import { rememberRound } from "@src/services/round-history";
+import { sendText } from "@src/infrastructure/platform/card";
+import { replayRows } from "@src/shared/buttons";
 import { Text, useMessage } from "alemonjs";
 import { gamePools } from "@src/services/game-pools";
 import { gameSession } from "@src/services/game-session";
@@ -9,10 +12,11 @@ export default async (event) => {
   const game = gamePools.getGame<SokobanGameState>(event, SOKOBAN_GAME);
 
   if (game) {
+    rememberRound(event, SOKOBAN_GAME, game);
     gamePools.removeGame(event, SOKOBAN_GAME);
     unbindSingleGameSession(event, SOKOBAN_GAME);
     gameSession.deactivate(event, SOKOBAN_GAME);
-    await message.send(format(Text("推箱子游戏已结束")));
+    await sendText(event, "推箱子游戏已结束", replayRows(SOKOBAN_GAME));
     return;
   }
 

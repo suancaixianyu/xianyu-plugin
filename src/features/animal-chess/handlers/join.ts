@@ -28,8 +28,8 @@ export default async (event) => {
   const userId = getEventUserId(event);
   const nickname = getEventNickname(event);
   const requestedTeam = parseRequestedTeam(event);
-  const room =
-    boardRooms.getRoom<AnimalChessRoom["state"]>(event, ANIMAL_CHESS_GAME) ?? createAnimalChessRoom();
+  const existing = boardRooms.getRoom<AnimalChessRoom["state"]>(event, ANIMAL_CHESS_GAME);
+  const room = existing && existing.status !== "finished" ? existing : createAnimalChessRoom();
 
   if (room.players[userId]) {
     gameSession.activate(event, ANIMAL_CHESS_GAME);

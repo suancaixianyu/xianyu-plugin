@@ -12,5 +12,8 @@ export default async (event) => {
   const caption = started
     ? `24点游戏开始！你抽取的牌是：\n${game.title}\n请使用“/24点解 表达式”作答，开始后也可以直接发送“/解 表达式”。`
     : `当前已有24点游戏进行中，抽取的牌是：${game.title}`;
-  await sendCard(event, await renderBoard(Hand, { game }, playRows("points24", "playing"), caption, caption));
+  await sendCard(
+    event,
+    await renderBoard(Hand, { game }, playRows("points24", "playing"), undefined, caption),
+  );
 };

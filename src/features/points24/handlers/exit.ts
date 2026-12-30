@@ -1,3 +1,6 @@
+import { rememberRound } from "@src/services/round-history";
+import { sendText } from "@src/infrastructure/platform/card";
+import { replayRows } from "@src/shared/buttons";
 import { endRound } from "../services/game";
 import { Text, useMessage } from "alemonjs";
 import { gamePools } from "@src/services/game-pools";
@@ -12,6 +15,7 @@ export default async (event) => {
     return;
   }
 
+  rememberRound(event, POINTS24_GAME, game);
   endRound(event);
-  await message.send(format(Text("24点游戏已结束。")));
+  await sendText(event, "24点游戏已结束。", replayRows(POINTS24_GAME));
 };

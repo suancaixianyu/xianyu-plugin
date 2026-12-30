@@ -1,6 +1,10 @@
 import { Format, ResultCode, useMessage } from "alemonjs";
 
-export type Button = readonly [label: string, command: `/${string}`, autoEnter?: boolean];
+export type Button = readonly [
+  label: string,
+  command: `/${string}` | `https://${string}`,
+  autoEnter?: boolean,
+];
 export type Rows = Button[][];
 export type CardEvent = NonNullable<Parameters<typeof useMessage>[0]>;
 export interface Card {
@@ -54,7 +58,7 @@ export async function sendCard(event: CardEvent, card: Card) {
         group.addRow();
         for (const [label, command, autoEnter = true] of row) {
           group.addButton(label, command, {
-            type: "command",
+            type: command.startsWith("https://") ? "link" : "command",
             autoEnter,
             style: index === 0 ? "blue" : "gray",
             rawData: {},
@@ -92,5 +96,15 @@ export async function sendCard(event: CardEvent, card: Card) {
     const retry = await deliver(true, false);
     if (retry?.length !== 1 || !rejected(retry[0])) return;
   }
+  if (!image && rows.length) {
+    const format = Format.create();
+    format.addText([card.fallback, ...rows.flat().map(([, command]) => command)].join("\n"));
+    await message.send({ format, replyId: event.MessageId });
+    return;
+  }
   await deliver(false, false);
+}
+
+export function sendText(event: CardEvent, text: string, rows: Rows = []) {
+  return sendCard(event, { fallback: text, rows });
 }
