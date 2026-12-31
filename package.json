@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-xianyu",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "description": "咸鱼游戏厅",
   "type": "module",
   "main": "lib/index.js",
@@ -33,5 +33,5 @@
     "jsxp": "1.5.1",
     "react": "^19.2.5"
   },
-  "gitHead": "866837e3f46743d826748ef05659952b8b0166c1"
+  "gitHead": "fd1bced83884259424f0339afe25c2d8e2053201"
 }
