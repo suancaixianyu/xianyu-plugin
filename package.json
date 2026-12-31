@@ -1,32 +1,37 @@
 {
   "name": "alemonjs-xianyu",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "咸鱼游戏厅",
-  "main": "lib/index.js",
   "type": "module",
-  "scripts": {
-    "dev": "npx lvy app.ts",
-    "view": "npx lvy app.ts --jsxp",
-    "smoke:games": "node scripts/game-smoke-check.mjs",
-    "review": "npx alemonc start",
-    "start": "npx pm2 startOrRestart pm2.config.cjs",
-    "stop": "npx pm2 stop pm2.config.cjs",
-    "delete": "npx pm2 delete pm2.config.cjs",
-    "test:router": "node --test --test-force-exit scripts/router-event-context.test.mjs",
-    "test:agent": "node --experimental-test-module-mocks --test --test-force-exit scripts/gobang-agent.test.mjs",
-    "test:cards": "node --test --test-force-exit scripts/cards.test.mjs",
-    "test": "npm run build && npm run smoke:games && npm run test:router && npm run test:agent && npm run test:cards"
-  },
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "README.md"
+  ],
   "exports": {
     ".": "./lib/index.js",
     "./package": "./package.json"
   },
-  "dependencies": {
-    "jsxp": "1.5.1"
+  "scripts": {
+    "dev": "npx lvy app.ts",
+    "start": "npx pm2 startOrRestart pm2.config.cjs",
+    "view": "npx lvy app.ts --jsxp",
+    "test": "npm run build && npm run smoke:games && npm run test:router && npm run test:agent && npm run test:cards",
+    "smoke:games": "node scripts/game-smoke-check.mjs",
+    "review": "npx alemonc start",
+    "stop": "npx pm2 stop pm2.config.cjs",
+    "delete": "npx pm2 delete pm2.config.cjs",
+    "test:router": "node --test --test-force-exit scripts/router-event-context.test.mjs",
+    "test:agent": "node --experimental-test-module-mocks --test --test-force-exit scripts/gobang-agent.test.mjs",
+    "test:cards": "node --test --test-force-exit scripts/cards.test.mjs"
   },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "gitHead": "4b6c9e3b840a41f9c3d7352b51139669b8998a28"
+  "dependencies": {
+    "jsxp": "1.5.1",
+    "react": "^19.2.5"
+  },
+  "gitHead": "866837e3f46743d826748ef05659952b8b0166c1"
 }
