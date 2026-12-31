@@ -92,8 +92,6 @@ for (const kind of ["groupMessage", "privateMessage"]) {
       const actions = body.keyboard.content.rows.flatMap((row) => row.buttons.map((b) => b.action));
       return { body, actions, event };
     };
-    const hello = await run("/你好",false);
-    assert.equal(hello.actions[0].data,"/咸鱼帮助");
     const status = await run("/xy设置AI对手",false);
     assert.ok(status.actions.some(a=>a.data==="/xy设置AI对手 关闭"));
     const home = await run("/咸鱼帮助");

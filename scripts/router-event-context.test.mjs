@@ -35,20 +35,15 @@ const setup = async (t) => {
   return { send, passed };
 };
 
-test("普通消息继续交给下游，显式问候只回复一次", async (t) => {
+test("群聊和私聊中的通用指令与普通消息继续交给下游", async (t) => {
   const { send, passed } = await setup(t);
   for (const personal of [false, true]) {
-    for (const text of ["你好", "#你好", "＃你好", "!你好", "！你好", "其他插件的消息", "落子 8 8", "/落子 8 8", "!其他插件", "/同意", "/撤回"]) {
+    for (const text of ["/帮助", "/菜单", "/指令", "/插件帮助", "/你好", "你好", "#你好", "＃你好", "!你好", "！你好", "其他插件的消息", "落子 8 8", "/落子 8 8", "!其他插件", "/同意", "/撤回"]) {
       const before = passed.length;
       assert.deepEqual(await send(text, "one", personal), []);
       assert.equal(passed.length, before + 1);
       assert.equal(passed.at(-1), text);
     }
-    const before = passed.length;
-    for (const text of ["/你好"]) {
-      assert.deepEqual(await send(text, "one", personal), ["你好"]);
-    }
-    assert.equal(passed.length, before);
   }
 });
 
@@ -154,7 +149,7 @@ test("真实消息派发和 JSXP 出图覆盖菜单、单人操作及双人棋�
     assert.equal(reply.nodes.some((node) => node.type === "Image"), image, text);
     return reply.text;
   };
-  for (const help of ["咸鱼帮助", "扫雷帮助", "24点帮助", "推箱子帮助", "五子棋帮助", "中国象棋帮助", "斗兽棋帮助"]) {
+  for (const help of ["咸鱼帮助", "咸鱼菜单", "xy帮助", "xianyu帮助", "扫雷帮助", "24点帮助", "推箱子帮助", "五子棋帮助", "中国象棋帮助", "斗兽棋帮助"]) {
     await command(help);
   }
   await command("扫雷难度 中等");
