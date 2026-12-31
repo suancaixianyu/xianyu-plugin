@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-xianyu",
-  "version": "1.0.11",
+  "version": "1.0.12",
   "description": "咸鱼游戏厅",
   "type": "module",
   "main": "lib/index.js",
@@ -13,6 +13,7 @@
     "./package": "./package.json"
   },
   "scripts": {
+    "release": "npx --yes --package=alemonjs@2.1.154 alemonc publish --no-tag",
     "dev": "npx lvy app.ts",
     "start": "npx pm2 startOrRestart pm2.config.cjs",
     "view": "npx lvy app.ts --jsxp",
@@ -33,5 +34,5 @@
     "jsxp": "1.5.1",
     "react": "^19.2.5"
   },
-  "gitHead": "fd1bced83884259424f0339afe25c2d8e2053201"
+  "gitHead": "cf24c610e6339a7a9ceb8c7ece6b7936b9e159df"
 }
