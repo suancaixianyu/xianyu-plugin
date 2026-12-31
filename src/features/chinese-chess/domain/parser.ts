@@ -65,7 +65,7 @@ export const parseChineseChessCoordinate = (input: string): ChineseChessPoint | 
 };
 
 export const parseChineseChessCoordinateMove = (raw: string): ChineseChessMoveIntent | null => {
-  const text = raw.trim().replace(/^(?:[!！/#＃]\s*)/, "");
+  const text = raw.trim().replace(/^(?:\/\s*)/, "");
   const match = text.match(/^(?:中国象棋|象棋)?移子\s*([a-jA-J]\s*\d)\s*([a-jA-J]\s*\d)$/);
 
   if (!match) {
@@ -143,7 +143,7 @@ export const parseChineseChessNotationMove = (
 
   let text = raw
     .trim()
-    .replace(/^(?:[!！/#＃]\s*)/, "")
+    .replace(/^(?:\/\s*)/, "")
     .replace(/^(?:中国象棋|象棋)?棋谱\s*/, "")
     .replace(/^(?:中国象棋|象棋)/, "")
     .replace(/\s+/g, "");

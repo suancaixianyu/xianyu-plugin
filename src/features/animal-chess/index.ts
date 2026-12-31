@@ -4,7 +4,7 @@ import { ANIMAL_CHESS_GAME, animalMovePattern } from "./domain/game";
 export const animalChessCommandController: GameCommandController = {
   game: ANIMAL_CHESS_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
 
     if (animalMovePattern.test(text)) {
       return text.startsWith("斗兽棋") || text.startsWith("动物棋") ? text : `斗兽棋${text}`;
@@ -19,11 +19,11 @@ export const animalChessGameDefinition: GameDefinition = {
   controller: animalChessCommandController,
   compactRoutes: [
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:发起|加入)(?:斗兽|动物)棋\s*[红蓝]?$/,
+      pattern: /^\/(?:发起|加入)(?:斗兽|动物)棋\s*[红蓝]?$/,
       importer: () => import("@src/features/animal-chess/handlers/join"),
     },
     {
-      pattern: animalMovePattern,
+      pattern: new RegExp("^/" + animalMovePattern.source.slice(1), animalMovePattern.flags),
       importer: () => import("@src/features/animal-chess/handlers/move"),
     },
   ],

@@ -4,21 +4,21 @@ import type { GameCommandController, GameDefinition, ScopedEvent } from "@src/sh
 import { CHINESE_CHESS_GAME } from "./domain/game";
 
 const coordinateMovePattern =
-  /^(?:[!！/#＃]\s*)?(?:中国象棋)?移子\s*([a-jA-J]\s*\d)\s*([a-jA-J]\s*\d)$/;
+  /^\/(?:中国象棋)?移子\s*([a-jA-J]\s*\d)\s*([a-jA-J]\s*\d)$/;
 
 const notationMovePattern =
-  /^(?:[!！/#＃]\s*)?(?:(?:中国)?象棋(?:棋谱)?\s*)?(?:前|后)?\s*[車车馬马象相士仕将帅炮兵卒]\s*[一二三四五六七八九十壹贰叁肆伍陆柒捌玖拾\d]\s*(?:进|退|平)\s*[一二三四五六七八九十壹贰叁肆伍陆柒捌玖拾\d]$/;
+  /^\/(?:(?:中国)?象棋(?:棋谱)?\s*)?(?:前|后)?\s*[車车馬马象相士仕将帅炮兵卒]\s*[一二三四五六七八九十壹贰叁肆伍陆柒捌玖拾\d]\s*(?:进|退|平)\s*[一二三四五六七八九十壹贰叁肆伍陆柒捌玖拾\d]$/;
 
 export const chineseChessCommandController: GameCommandController = {
   game: CHINESE_CHESS_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
 
-    if (coordinateMovePattern.test(text)) {
+    if (coordinateMovePattern.test("/" + text)) {
       return text.startsWith("中国象棋") ? text : `中国象棋${text}`;
     }
 
-    if (notationMovePattern.test(text)) {
+    if (notationMovePattern.test("/" + text)) {
       return text.startsWith("中国象棋棋谱") ? text : `中国象棋棋谱 ${text}`;
     }
 
@@ -43,7 +43,7 @@ export const chineseChessGameDefinition: GameDefinition = {
   controller: chineseChessCommandController,
   compactRoutes: [
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:发起|加入)(?:中国)?象棋\s*[黑红]?$/,
+      pattern: /^\/(?:发起|加入)(?:中国)?象棋\s*[黑红]?$/,
       importer: () => import("@src/features/chinese-chess/handlers/join"),
     },
     {

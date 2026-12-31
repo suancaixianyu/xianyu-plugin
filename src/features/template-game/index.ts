@@ -12,7 +12,7 @@ const templateRewriteMap: Record<string, string> = {
 export const templateGameCommandController: GameCommandController = {
   game: TEMPLATE_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
     const match = text.match(templateCompactCommandPattern);
 
     if (!match) {
@@ -35,7 +35,7 @@ export const templateGameDefinition: GameDefinition = {
   controller: templateGameCommandController,
   compactRoutes: [
     {
-      pattern: /^(?:[!！/#＃]\s*)?(示例操作|示例结束操作)\s*(.+)?$/,
+      pattern: /^\/(示例操作|示例结束操作)\s*(.+)?$/,
       importer: () => import("@src/features/template-game/handlers/compact"),
     },
   ],

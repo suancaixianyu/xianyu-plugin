@@ -4,7 +4,7 @@ import { GOBANG_GAME, movePattern } from "./domain/game";
 export const gobangCommandController: GameCommandController = {
   game: GOBANG_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
 
     if (movePattern.test(text)) {
       return text.startsWith("五子棋") ? text : `五子棋${text}`;
@@ -19,15 +19,15 @@ export const gobangGameDefinition: GameDefinition = {
   controller: gobangCommandController,
   compactRoutes: [
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:开始)?五子棋$/,
+      pattern: /^\/(?:开始)?五子棋$/,
       importer: () => import("@src/features/gobang/handlers/start"),
     },
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:发起|加入)五子棋$/,
+      pattern: /^\/(?:发起|加入)五子棋$/,
       importer: () => import("@src/features/gobang/handlers/join"),
     },
     {
-      pattern: movePattern,
+      pattern: new RegExp("^/" + movePattern.source.slice(1), movePattern.flags),
       importer: () => import("@src/features/gobang/handlers/move"),
     },
   ],

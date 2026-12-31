@@ -3,7 +3,7 @@ import "@src/app/builtins";
 import { helpPrefix } from "@src/app/config";
 import { gameRegistry } from "@src/services/game-registry";
 
-const prefixes = [helpPrefix, "#", "＃", "!", "！"];
+const prefixes = [helpPrefix];
 const events = [
   "message.create",
   "private.message.create",
@@ -24,7 +24,7 @@ const appGroup = router.group({
   routeText: {
     prefixes,
     stripPrefix: true,
-    allowBare: true,
+    allowBare: false,
   },
   duplicateKey: "throw",
   fallback: {
@@ -43,7 +43,7 @@ router.res(
   {
     events: [...events],
     regular:
-      /^(?:[!！/#＃]\s*)?(?:(?:当前游戏|查看牌面|重新开始推箱子)|(?:查看棋盘|再来一局)(?:\s+(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点))?|请求结束(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点)|(?:确认|取消)操作\s+[a-f0-9-]+)$/,
+      /^\/(?:(?:当前游戏|查看牌面|重新开始推箱子)|(?:查看棋盘|再来一局)(?:\s+(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点))?|请求结束(?:五子棋|中国象棋|斗兽棋|推箱子|扫雷|24点)|(?:确认|取消)操作\s+[a-f0-9-]+)$/,
   },
   () => import("@src/response/actions"),
 );

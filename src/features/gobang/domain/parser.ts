@@ -1,9 +1,9 @@
 import { GOBANG_SIZE, type GobangPoint } from "./state";
 
-export const movePattern = /^(?:[!！/#＃]\s*)?(?:五子棋)?(?:落子\s*)?(\d+)[^\d]+(\d+)$/;
+export const movePattern = /^(?:五子棋)?(?:落子\s*)?(\d+)[^\d]+(\d+)$/;
 
 export const parseGobangMove = (input: string): GobangPoint | null => {
-  const match = input.trim().match(movePattern);
+  const match = input.trim().replace(/^\//, "").match(movePattern);
   if (!match) {
     return null;
   }

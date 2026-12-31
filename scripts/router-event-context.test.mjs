@@ -38,29 +38,30 @@ const setup = async (t) => {
 test("普通消息继续交给下游，显式问候只回复一次", async (t) => {
   const { send, passed } = await setup(t);
   for (const personal of [false, true]) {
-    for (const text of ["你好", "其他插件的消息", "落子 8 8", "/落子 8 8", "!其他插件", "/同意", "/撤回"]) {
+    for (const text of ["你好", "#你好", "＃你好", "!你好", "！你好", "其他插件的消息", "落子 8 8", "/落子 8 8", "!其他插件", "/同意", "/撤回"]) {
       const before = passed.length;
       assert.deepEqual(await send(text, "one", personal), []);
       assert.equal(passed.length, before + 1);
       assert.equal(passed.at(-1), text);
     }
     const before = passed.length;
-    for (const text of ["/你好", "#你好", "＃你好", "!你好", "！你好"]) {
+    for (const text of ["/你好"]) {
       assert.deepEqual(await send(text, "one", personal), ["你好"]);
     }
     assert.equal(passed.length, before);
   }
 });
 
-test("斜杠为首选，旧前缀和裸指令仍能处理别名、参数和局内快捷操作", async (t) => {
+test("斜杠指令支持别名、参数和局内快捷操作，拒绝其他前缀", async (t) => {
   const { send } = await setup(t);
   const status = (await send("/xy设置AI对手"))[0];
   assert.ok(status.includes("/xy设置AI对手 aichat"));
   assert.ok(status.includes("/xy设置AI对手 关闭"));
   assert.deepEqual(await send("/开始24点"), ["[图片]"]);
   for (const prefix of ["/", "#", "＃", "!", "！", ""]) {
-    assert.deepEqual(await send(prefix + "推箱子关卡列表"), ["[图片]"]);
+    assert.deepEqual(await send(prefix + "推箱子关卡列表"), prefix === "/" ? ["[图片]"] : []);
     for (const input of ["24点答题 99", "答题 99", "解 99", "= 99"]) {
+      if (prefix !== "/") { assert.deepEqual(await send(prefix + input), []); continue; }
       assert.match((await send(prefix + input))[0], /未抽取/, prefix + input);
     }
   }
@@ -81,11 +82,11 @@ test("24点快捷输入、群聊与私聊、不同群和不同玩家独立", asy
   const { send } = await setup(t);
   assert.deepEqual(await send("/二十四点"), ["[图片]"]);
   for (const args of [["two"], ["one", true], ["one", false, "other"]]) {
-    assert.match((await send("退出24点", ...args))[0], /没有进行中/);
+    assert.match((await send("/退出24点", ...args))[0], /没有进行中/);
   }
-  assert.match((await send("答 99"))[0], /未抽取/);
-  assert.match((await send("#结束24点"))[0], /已结束/);
-  assert.deepEqual(await send("答 99"), []);
+  assert.match((await send("/答 99"))[0], /未抽取/);
+  assert.match((await send("/结束24点"))[0], /已结束/);
+  assert.deepEqual(await send("/答 99"), []);
 });
 
 test("游戏别名、快捷规则和处理器模块均与迁移清单一致", async () => {
@@ -190,14 +191,14 @@ test("退出自己的单人游戏不应清掉同群另一位玩家的工具绑�
 
 test("象棋仅在收到悔棋请求时接管同意和拒绝，退出后释放另一方", async (t) => {
   const { send, passed } = await setup(t);
-  await send("发起象棋", "red");
-  await send("加入象棋", "black");
+  await send("/发起象棋", "red");
+  await send("/加入象棋", "black");
   assert.deepEqual(await send("同意", "black"), []);
   assert.equal(passed.at(-1), "同意");
-  await send("移子 D1 E1", "red");
+  await send("/移子 D1 E1", "red");
   assert.match((await send("/悔棋", "red"))[0], /请求悔棋/);
   assert.match((await send("/拒绝", "black"))[0], /拒绝/);
-  await send("结束象棋", "red");
+  await send("/结束象棋", "red");
   assert.equal(gameSession.getActiveGame({ ChannelId: "group", UserId: "black" }), undefined);
   assert.deepEqual(await send("拒绝", "black"), []);
   assert.equal(passed.at(-1), "拒绝");
@@ -255,12 +256,12 @@ test("同群扫雷玩家退出自己的对局时保留其他玩家的工具棋�
 
 test("五子棋旁观者查看棋盘不会丢失当前单人游戏", async (t) => {
   const { send } = await setup(t);
-  await send("发起五子棋", "player");
-  await send("24点", "observer");
-  assert.deepEqual(await send("五子棋", "observer"), ["[图片]"]);
-  assert.match((await send("答 99", "observer"))[0], /未抽取/);
-  await send("结束五子棋", "player");
-  assert.match((await send("答 99", "observer"))[0], /未抽取/);
+  await send("/发起五子棋", "player");
+  await send("/24点", "observer");
+  assert.deepEqual(await send("/五子棋", "observer"), ["[图片]"]);
+  assert.match((await send("/答 99", "observer"))[0], /未抽取/);
+  await send("/结束五子棋", "player");
+  assert.match((await send("/答 99", "observer"))[0], /未抽取/);
 });
 
 test("重置与退出确认绑定玩家、会话和当前对局，过期按钮不能结束新局",async t=>{

@@ -378,7 +378,7 @@ if (!sokoban.routes.some((route) => route.aliases.includes("开始推箱子"))) 
   throw new Error("sokoban start route is missing");
 }
 
-if (!sokoban.compactRoutes?.some((route) => route.pattern.test("推箱子1"))) {
+if (!sokoban.compactRoutes?.some((route) => route.pattern.test("/推箱子1"))) {
   throw new Error("sokoban compact start route is missing");
 }
 
@@ -394,43 +394,43 @@ if (!animalChess.routes.some((route) => route.aliases.includes("发起斗兽棋"
   throw new Error("animal-chess start route is missing");
 }
 
-if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("发起中国象棋"))) {
+if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("/发起中国象棋"))) {
   throw new Error("chinese-chess compact join route is missing");
 }
 
-if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("移子 A1 A2"))) {
+if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("/移子 A1 A2"))) {
   throw new Error("chinese-chess coordinate move route is missing");
 }
 
-if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("兵一进一"))) {
+if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("/兵一进一"))) {
   throw new Error("chinese-chess notation move route is missing");
 }
 
-if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("中国象棋兵一进一"))) {
+if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("/中国象棋兵一进一"))) {
   throw new Error("chinese-chess prefixed notation move route is missing");
 }
 
-if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("中国象棋 前兵一进一"))) {
+if (!chineseChess.compactRoutes?.some((route) => route.pattern.test("/中国象棋 前兵一进一"))) {
   throw new Error("chinese-chess front/back notation move route is missing");
 }
 
-if (!gobang.compactRoutes?.some((route) => route.pattern.test("发起五子棋"))) {
+if (!gobang.compactRoutes?.some((route) => route.pattern.test("/发起五子棋"))) {
   throw new Error("gobang compact join route is missing");
 }
 
-if (!gobang.compactRoutes?.some((route) => route.pattern.test("落子 8 8"))) {
+if (!gobang.compactRoutes?.some((route) => route.pattern.test("/落子 8 8"))) {
   throw new Error("gobang compact move route is missing");
 }
 
-if (!animalChess.compactRoutes?.some((route) => route.pattern.test("发起斗兽棋"))) {
+if (!animalChess.compactRoutes?.some((route) => route.pattern.test("/发起斗兽棋"))) {
   throw new Error("animal-chess compact join route is missing");
 }
 
-if (!animalChess.compactRoutes?.some((route) => route.pattern.test("移动 A0 B0"))) {
+if (!animalChess.compactRoutes?.some((route) => route.pattern.test("/移动 A0 B0"))) {
   throw new Error("animal-chess compact move route is missing");
 }
 
-if (gameSession.rewriteActiveCommand({ ...groupEvent, MessageText: "翻开A1" }) !== null) {
+if (gameSession.rewriteActiveCommand({ ...groupEvent, MessageText: "/翻开A1" }) !== null) {
   throw new Error("inactive session should not rewrite command");
 }
 
@@ -438,7 +438,7 @@ gameSession.activate(groupEvent, "minesweeper");
 
 const openCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "翻开A1",
+  MessageText: "/翻开A1",
 });
 
 if (openCommand !== "扫雷翻开 A1") {
@@ -447,7 +447,7 @@ if (openCommand !== "扫雷翻开 A1") {
 
 const markCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "标记 B2",
+  MessageText: "/标记 B2",
 });
 
 if (markCommand !== "扫雷标记 B2") {
@@ -456,20 +456,20 @@ if (markCommand !== "扫雷标记 B2") {
 
 const cancelMarkCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "取消标记C3",
+  MessageText: "/取消标记C3",
 });
 
 if (cancelMarkCommand !== "扫雷取消标记 C3") {
   throw new Error(`unexpected cancel command rewrite: ${cancelMarkCommand}`);
 }
 
-if (gameSession.rewriteActiveCommand({ ...otherGroupEvent, MessageText: "翻开A1" }) !== null) {
+if (gameSession.rewriteActiveCommand({ ...otherGroupEvent, MessageText: "/翻开A1" }) !== null) {
   throw new Error("session rewrite leaked into another group scope");
 }
 
 gameSession.deactivate(groupEvent, "minesweeper");
 
-if (gameSession.rewriteActiveCommand({ ...groupEvent, MessageText: "翻开A1" }) !== null) {
+if (gameSession.rewriteActiveCommand({ ...groupEvent, MessageText: "/翻开A1" }) !== null) {
   throw new Error("deactivate did not clear active session");
 }
 
@@ -477,7 +477,7 @@ gameSession.activate(groupEvent, "points24");
 
 const solveCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "解 3*3+3*5",
+  MessageText: "/解 3*3+3*5",
 });
 
 if (solveCommand !== "24点解 3*3+3*5") {
@@ -486,7 +486,7 @@ if (solveCommand !== "24点解 3*3+3*5") {
 
 const equalCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "= (8-2)*4",
+  MessageText: "/= (8-2)*4",
 });
 
 if (equalCommand !== "24点解 (8-2)*4") {
@@ -508,7 +508,7 @@ if (sokobanMoveCommand !== "推箱子移动 wasd") {
 
 const sokobanUndoCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "撤回",
+  MessageText: "/撤回",
 });
 
 if (sokobanUndoCommand !== "推箱子撤回") {
@@ -521,7 +521,7 @@ gameSession.activate(groupEvent, "chinese-chess");
 
 const chineseChessCoordinateCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "移子 A1 A2",
+  MessageText: "/移子 A1 A2",
 });
 
 if (chineseChessCoordinateCommand !== "中国象棋移子 A1 A2") {
@@ -565,7 +565,7 @@ if (gobangMoveCommand !== "五子棋8 8") {
 
 const gobangDropCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "落子 9 9",
+  MessageText: "/落子 9 9",
 });
 
 if (gobangDropCommand !== "五子棋落子 9 9") {
@@ -587,7 +587,7 @@ if (animalMoveCommand !== "斗兽棋A0B0") {
 
 const animalFullMoveCommand = gameSession.rewriteActiveCommand({
   ...groupEvent,
-  MessageText: "移动 A0 B0",
+  MessageText: "/移动 A0 B0",
 });
 
 if (animalFullMoveCommand !== "斗兽棋移动 A0 B0") {

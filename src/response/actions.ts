@@ -77,7 +77,7 @@ async function view(event: CardEvent, id?: GameId) {
 export default async function action(event: CardEvent & { MessageText?: string }) {
   const text = String(event.MessageText)
     .trim()
-    .replace(/^[!！/#＃]\s*/, "");
+    .replace(/^\/\s*/, "");
   const named = gameIds.find((id) => text.endsWith(games[id].name));
   const active = gameIds.find((id) => id === gameSession.getActiveGame(event));
   if (text.startsWith("请求结束") && named) return requestConfirmation(event, named);

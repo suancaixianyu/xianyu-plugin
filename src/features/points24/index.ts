@@ -2,7 +2,7 @@ import type { GameCommandController, GameDefinition, ScopedEvent } from "@src/sh
 import { POINTS24_GAME } from "./domain/game";
 
 const answerCommandPattern = /^(解|答题|答|=)\s*(.+)$/i;
-const explicitAnswerPattern = /^(?:[!！/#＃]\s*)?(24点解|24点答|24点答题)\s+(.+)$/i;
+const explicitAnswerPattern = /^\/(24点解|24点答|24点答题)\s+(.+)$/i;
 
 const createRewriteCommand = (command: string, expression: string) => {
   if (command === "=") {
@@ -15,7 +15,7 @@ const createRewriteCommand = (command: string, expression: string) => {
 export const points24CommandController: GameCommandController = {
   game: POINTS24_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
     const match = text.match(answerCommandPattern);
 
     if (!match) {

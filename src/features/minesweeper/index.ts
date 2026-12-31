@@ -13,7 +13,7 @@ const rewriteMap: Record<string, string> = {
 const minesweeperCommandController: GameCommandController = {
   game: MINESWEEPER_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
     const match = text.match(compactCommandPattern);
 
     if (!match) {
@@ -36,7 +36,7 @@ export const minesweeperGameDefinition: GameDefinition = {
   compactRoutes: [
     {
       pattern:
-        /^(?:[!！/#＃]\s*)?(扫雷翻开|扫镭翻开|扫雷标记|扫镭标记|扫雷取消标记|扫镭取消标记)\s*([a-zA-Z]\d+(?:\s+[a-zA-Z]\d+)*)$/,
+        /^\/(扫雷翻开|扫镭翻开|扫雷标记|扫镭标记|扫雷取消标记|扫镭取消标记)\s*([a-zA-Z]\d+(?:\s+[a-zA-Z]\d+)*)$/,
       importer: () => import("@src/features/minesweeper/handlers/compact"),
     },
   ],

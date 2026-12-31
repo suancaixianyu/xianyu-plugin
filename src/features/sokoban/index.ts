@@ -6,7 +6,7 @@ const activeMovePattern = /^(?:移动\s*)?([wasd]+)$/i;
 export const sokobanCommandController: GameCommandController = {
   game: SOKOBAN_GAME,
   rewriteCommand(event: ScopedEvent) {
-    const text = String(event.MessageText ?? "").trim().replace(/^(?:[!！/#＃]\s*)/, "");
+    const text = String(event.MessageText ?? "").trim().replace(/^(?:\/\s*)/, "");
 
     if (/^撤回$/i.test(text)) {
       return "推箱子撤回";
@@ -26,15 +26,15 @@ export const sokobanGameDefinition: GameDefinition = {
   controller: sokobanCommandController,
   compactRoutes: [
     {
-      pattern: /^(?:[!！/#＃]\s*)?推箱子\s*\d*$/i,
+      pattern: /^\/推箱子\s*\d*$/i,
       importer: () => import("@src/features/sokoban/handlers/start"),
     },
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:推箱子)?移动\s*[wasd]+$/i,
+      pattern: /^\/(?:推箱子)?移动\s*[wasd]+$/i,
       importer: () => import("@src/features/sokoban/handlers/move"),
     },
     {
-      pattern: /^(?:[!！/#＃]\s*)?(?:推箱子)?撤回$/i,
+      pattern: /^\/(?:推箱子)?撤回$/i,
       importer: () => import("@src/features/sokoban/handlers/undo"),
     },
   ],

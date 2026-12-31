@@ -1,6 +1,6 @@
 export default async (event) => {
   const messageText = String(event.MessageText ?? "").trim();
-  const match = messageText.match(/^(?:[!！/#＃]\s*)?(24点解|24点答|24点答题)\s+(.+)$/i);
+  const match = messageText.match(/^(?:\/\s*)?(24点解|24点答|24点答题)\s+(.+)$/i);
 
   if (!match) {
     return;

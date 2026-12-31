@@ -78,12 +78,12 @@ test("等待 AI 时结束对局，旧请求返回后不会保存旧房间", { ti
   });
   try {
     await app.mount(plugin);
-    const opened = (await send("五子棋")).messages[0];
+    const opened = (await send("/五子棋")).messages[0];
     assert.ok(opened.nodes.some(n=>n.type==="Image"));
     assert.equal(opened.text, "");
-    const move = send("落子 8 8");
+    const move = send("/落子 8 8");
     const guid = await Promise.race([entered.promise, move.then(() => assert.fail("未进入外部 AI 回合"))]);
-    assert.match((await send("结束五子棋")).messages[0].text, /已结束/);
+    assert.match((await send("/结束五子棋")).messages[0].text, /已结束/);
     assert.equal(snapshotGobang(guid), null);
     release.resolve();
     const result = await move;
@@ -107,12 +107,12 @@ test("查询 AI 期间已发起的双人房间不会被迟到的人机开局覆�
   });
   try {
     await app.mount(plugin);
-    const waiting = send("五子棋", "A");
+    const waiting = send("/五子棋", "A");
     await entered.promise;
-    assert.match((await send("发起五子棋", "B")).messages[0].text, /发起/);
+    assert.match((await send("/发起五子棋", "B")).messages[0].text, /发起/);
     release.resolve();
     await waiting;
-    assert.match((await send("加入五子棋", "C")).messages[0].text, /加入五子棋，执白棋/);
+    assert.match((await send("/加入五子棋", "C")).messages[0].text, /加入五子棋，执白棋/);
   } finally {
     beforeStatus = undefined;
     release.resolve();

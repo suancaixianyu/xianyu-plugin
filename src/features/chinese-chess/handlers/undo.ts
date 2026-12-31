@@ -15,7 +15,7 @@ const findTeamUserId = (room: ChineseChessRoom, team: ChineseChessTeam) => {
 const getUndoAction = (event) => {
   const text = String(event.MessageText ?? "")
     .trim()
-    .replace(/^(?:[!！/#＃]\s*)/, "");
+    .replace(/^(?:\/\s*)/, "");
 
   if (text.includes("同意")) return "approve";
   if (text.includes("拒绝")) return "reject";

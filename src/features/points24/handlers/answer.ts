@@ -37,7 +37,7 @@ const readExpression = (event: { __route?: { parsedArgs?: string[] }; MessageTex
   }
 
   const text = String(event.MessageText ?? "")
-    .replace(/^(?:[!！/#＃]\s*)?/, "")
+    .replace(/^(?:\/\s*)?/, "")
     .replace(/^(?:24点解|24点答题|24点答)\s*/i, "")
     .trim();
 

@@ -37,7 +37,7 @@ export interface AnimalChessState {
 export type AnimalChessRoom = BoardRoom<AnimalChessState>;
 
 export const animalMovePattern =
-  /^(?:[!！/#＃]\s*)?(?:(?:斗兽|动物)棋)?(?:移动\s*)?([a-iA-I]\s*[0-6])\s*([a-iA-I]\s*[0-6])$/;
+  /^(?:(?:斗兽|动物)棋)?(?:移动\s*)?([a-iA-I]\s*[0-6])\s*([a-iA-I]\s*[0-6])$/;
 
 const initialAnimalChessLayout: (AnimalChessPiece | AnimalChessTerrain)[][] = [
   ["狮", "空", "井", "穴", "井", "空", "虎"],
@@ -96,8 +96,8 @@ export const parseAnimalChessPoint = (input: string): AnimalChessPoint | null =>
 };
 
 export const parseAnimalChessMove = (raw: string): AnimalChessMoveIntent | null => {
-  const text = raw.trim().replace(/^(?:[!！/#＃]\s*)/, "");
-  const match = text.match(animalMovePattern);
+  const text = raw.trim().replace(/^(?:\/\s*)/, "");
+  const match = text.replace(/^\//, "").match(animalMovePattern);
   if (!match) {
     return null;
   }

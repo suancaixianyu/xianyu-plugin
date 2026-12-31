@@ -10,7 +10,7 @@ const extractInput = (event: { __route?: { parsedArgs?: string[] }; MessageText?
   }
 
   const messageText = String(event.MessageText ?? "")
-    .replace(/^(?:[!！/#＃]\s*)?/, "")
+    .replace(/^(?:\/\s*)?/, "")
     .replace(/^(?:示例操作|模板操作)\s*/, "")
     .trim();
 

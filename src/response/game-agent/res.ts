@@ -5,7 +5,7 @@ const readArgument = (event: { __route?: { parsedArgs?: string[] }; MessageText?
   const routeArgs = event.__route?.parsedArgs?.join(" ").trim();
   if (routeArgs) return routeArgs;
   return String(event.MessageText ?? "")
-    .replace(/^(?:[!！/#＃]\s*)?(?:xy|xianyu|咸鱼)设置AI对手\s*/i, "")
+    .replace(/^(?:\/\s*)?(?:xy|xianyu|咸鱼)设置AI对手\s*/i, "")
     .trim();
 };
 

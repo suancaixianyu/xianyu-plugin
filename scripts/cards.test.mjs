@@ -134,7 +134,7 @@ for (const kind of ["groupMessage", "privateMessage"]) {
     await run("/当前游戏");
     const game = gamePools.getGame(hand.event, "points24");
     game.cards = ["8", "2", "3", "A"];
-    const done = await run("解 (8-2)*(3+1)");
+    const done = await run("/解 (8-2)*(3+1)");
     assert.match(done.body.content, /计算正确/);
     assert.ok(done.actions.some((a) => a.data === "/再来一局 24点"));
     const tool=await run("/推箱子关卡工具",false);
