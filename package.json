@@ -13,6 +13,7 @@
     "./package": "./package.json"
   },
   "scripts": {
+    "release": "npx --yes --package=alemonjs@2.1.154 alemonc publish --no-tag",
     "dev": "npx lvy app.ts",
     "start": "npx pm2 startOrRestart pm2.config.cjs",
     "view": "npx lvy app.ts --jsxp",
