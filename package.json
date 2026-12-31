@@ -1,6 +1,6 @@
 {
   "name": "alemonjs-xianyu",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "咸鱼游戏厅",
   "main": "lib/index.js",
   "type": "module",
@@ -21,9 +21,12 @@
     ".": "./lib/index.js",
     "./package": "./package.json"
   },
+  "dependencies": {
+    "jsxp": "1.5.1"
+  },
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
   },
-  "gitHead": "088e695edae4686850d87881948d18265d530d4a"
+  "gitHead": "4b6c9e3b840a41f9c3d7352b51139669b8998a28"
 }
