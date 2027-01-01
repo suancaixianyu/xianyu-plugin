@@ -45,7 +45,7 @@
   },
   "packageManager": "yarn@1.22.22",
   "dependencies": {
-    "jsxp": "1.5.1",
+    "jsxp": "1.6.0",
     "react": "^19.2.5"
   }
 }
