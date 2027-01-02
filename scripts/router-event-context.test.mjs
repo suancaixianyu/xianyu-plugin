@@ -146,7 +146,7 @@ test("真实消息派发和 JSXP 出图覆盖菜单、单人操作及双人棋�
     assert.deepEqual(result.errors, []);
     assert.equal(result.messages.length, 1, text);
     const [reply] = result.messages;
-    assert.equal(reply.nodes.some((node) => node.type === "Image"), image, text);
+    assert.equal(reply.nodes.some((node) => node.type === "Image"), image, text + reply.text);
     return reply.text;
   };
   for (const help of ["咸鱼帮助", "咸鱼菜单", "xy帮助", "xianyu帮助", "扫雷帮助", "24点帮助", "推箱子帮助", "五子棋帮助", "中国象棋帮助", "斗兽棋帮助"]) {
@@ -163,7 +163,14 @@ test("真实消息派发和 JSXP 出图覆盖菜单、单人操作及双人棋�
   for (const [name, move] of [["五子棋", "落子 8 8"], ["象棋", "移子 D1 E1"], ["斗兽棋", "移动 A0 B0"]]) {
     assert.match(await command("发起" + name, true), /发起/);
     await command("加入" + name, true, "blue");
+    if (name === "斗兽棋") {
+      assert.match(await command("斗兽棋移动 H0J1", false, "blue"), /行用字母 A 到 I/);
+    }
     await command(move);
+    if (name === "斗兽棋") {
+      assert.match(await command("斗兽棋移动 H0H1", false, "blue"), /起点没有棋子/);
+      await command("斗兽棋移动 H1H0", true, "blue");
+    }
     assert.match(await command("结束" + name, true), /结束/);
   }
 });

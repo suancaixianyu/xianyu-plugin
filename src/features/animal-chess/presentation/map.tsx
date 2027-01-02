@@ -70,7 +70,7 @@ export default function AnimalChessMap({ room }: { room: AnimalChessRoom }) {
           ? "发送 /再来一局 沿用上局设置"
           : room.status === "waiting"
             ? "发送 /加入斗兽棋 参与对局"
-            : "/移动 A0 B0　·　字母表示行，数字表示列"
+            : "/移动 A0 B0　·　行 A–I，列 0–6"
       }
     >
       <div

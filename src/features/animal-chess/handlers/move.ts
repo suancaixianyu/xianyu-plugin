@@ -28,7 +28,7 @@ export default async (event) => {
 
   const intent = parseAnimalChessMove(String(event.MessageText ?? ""));
   if (!intent) {
-    await message.send(format(Text("移动格式不正确，可发送“/移动 A0 B0”。")));
+    await message.send(format(Text("行用字母 A 到 I，列用数字 0 到 6。请发送 /斗兽棋移动 A0 B0（起点 终点）。")));
     return;
   }
 
